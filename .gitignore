@@ -9,6 +9,9 @@ __pycache__/
 .superpowers/
 data/raw/
 data/private/
+private/
+raw/
+source_evidence/
 data/processed/
 data/manifests/
 checkpoints/

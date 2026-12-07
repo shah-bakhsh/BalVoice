@@ -6,8 +6,9 @@ import shutil
 import sys
 import time
 
-from balvoice.datasets.intake import audit_archive, write_json, write_rows
+from balvoice.datasets.intake import audit_archive, digest_file, write_json, write_rows
 from balvoice.datasets.prepare import prepare_archive
+from balvoice.datasets.preflight import validate_partitions
 from balvoice.datasets.splits import assign_splits
 
 
@@ -23,15 +24,19 @@ def main(root):
     private.mkdir(exist_ok=True, mode=0o700)
     for name in ['speaker_key.hex', 'speaker_group_types.json', 'consent_assertion.json', 'development_exposure.json']:
         shutil.copyfile(root / 'private' / name, private / name)
+    expected = json.loads((root / 'project.json').read_text())['source_sha256']
+    exposure = json.loads((private / 'development_exposure.json').read_text())
+    if digest_file(source) != expected or exposure['source_archive_sha256'] != expected:
+        raise ValueError('Source/development identity differs from the owned experiment')
     write_json(root / 'prepare_status.json', {'phase': 'source_intake_and_crc'})
     audit_archive(source, private, root / 'intake_report.json')
-    write_json(root / 'prepare_status.json', {'phase': 'decoding_quality_and_duplicates', 'per_record_status': 'private/processed_v1/status.json'})
-    processed = root / 'private/processed_v1'
+    write_json(root / 'prepare_status.json', {'phase': 'decoding_quality_and_duplicates', 'per_record_status': 'private/processed_v2/status.json'})
+    processed = root / 'private/processed_v2'
     report = prepare_archive(source, private, processed, workers=4)
     write_json(root / 'prepare_status.json', {'phase': 'freezing_group_disjoint_partitions'})
     rows = [json.loads(line) for line in (processed / 'manifest.jsonl').read_text().splitlines()]
-    exposure = json.loads((private / 'development_exposure.json').read_text())
-    selected, exclusions = assign_splits(rows, must_train_speakers=exposure['speaker_ids'])
+    selected, exclusions = assign_splits(rows, must_train_speakers=exposure['speaker_ids'], exposed_texts=exposure['text_original'])
+    report['preflight'] = validate_partitions(selected, processed, expected, exposed_texts=exposure['text_original'])
     write_rows(processed / 'partitions.jsonl', selected)
     write_rows(processed / 'split_exclusions.jsonl', exclusions)
     summary = {}

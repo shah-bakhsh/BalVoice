@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass, replace
 import hashlib
 import json
 from pathlib import Path
+import re
 import uuid
 
 from balvoice.datasets.intake import digest_file, write_json
@@ -52,7 +53,25 @@ def verify_snapshot(path, config_sha256):
     return manifest
 
 
-def save_checkpoint(model, optimizer, state, config_sha256, directory):
+def discover_checkpoints(directory, config_sha256):
+    snapshots = []
+    for path in Path(directory).glob('step_*'):
+        if not re.fullmatch(r'step_\d{7}', path.name) or not path.is_dir() or path.is_symlink():
+            raise ValueError('Unsafe checkpoint path')
+        manifest = verify_snapshot(path, config_sha256)
+        state = TrainingState(**json.loads((path / 'state.json').read_text()))
+        if state.optimizer_updates != int(path.name[5:]):
+            raise ValueError('Checkpoint step identity mismatch')
+        snapshots.append((state.optimizer_updates, path, manifest.get('validation_loss')))
+    if not snapshots:
+        return None, None
+    latest = max(snapshots, key=lambda item: item[0])[1]
+    measured = [item for item in snapshots if item[2] is not None]
+    best = min(measured, key=lambda item: (item[2], item[0]))[1] if measured else None
+    return latest, best
+
+
+def save_checkpoint(model, optimizer, state, config_sha256, directory, validation_loss=None):
     import torch
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
@@ -68,7 +87,8 @@ def save_checkpoint(model, optimizer, state, config_sha256, directory):
     torch.save({'optimizer': optimizer.state_dict(), 'torch_rng': torch.get_rng_state()},
                temporary / 'optimizer.pt')
     files = {path.name: digest_file(path) for path in sorted(temporary.iterdir()) if path.is_file()}
-    write_json(temporary / 'snapshot.json', {'config_sha256': config_sha256, 'files': files})
+    write_json(temporary / 'snapshot.json', {'config_sha256': config_sha256, 'files': files,
+                                           'validation_loss': validation_loss})
     temporary.replace(target)
     write_json(directory / 'latest.json', {'checkpoint': target.name, 'optimizer_updates': state.optimizer_updates})
     return target

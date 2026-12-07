@@ -12,6 +12,10 @@ class AudioDecodeError(ValueError):
     pass
 
 
+class AudioPolicyError(AudioDecodeError):
+    pass
+
+
 @dataclass
 class AudioBuffer:
     samples:np.ndarray
@@ -28,6 +32,9 @@ class AudioBuffer:
 def _wave_decode(path,rate,maximum):
     with wave.open(str(path),'rb') as handle:
         source_rate=handle.getframerate();channels=handle.getnchannels();width=handle.getsampwidth()
+        rates={4000,8000,11025,12000,16000,22050,24000,32000,44100,48000,88200,96000,176400,192000}
+        if source_rate not in rates:
+            raise AudioPolicyError('WAV source rate is outside the bounded resampling policy')
         if handle.getcomptype()!='NONE' or width not in (1,2,3,4) or not 1<=channels<=8:
             raise AudioDecodeError('Unsupported PCM WAV format')
         count=min(handle.getnframes(),math.ceil(maximum*source_rate))
@@ -57,6 +64,7 @@ def decode_audio(path,sample_rate=16000,max_seconds=31,timeout=30,ffmpeg=None):
     if not path.is_file() or path.stat().st_size==0:raise AudioDecodeError('Missing or empty audio file')
     if path.suffix.lower()=='.wav':
         try:return _wave_decode(path,sample_rate,max_seconds)
+        except AudioPolicyError:raise
         except (wave.Error,EOFError,AudioDecodeError,ValueError):pass
     executable=ffmpeg or shutil.which('ffmpeg')
     if not executable:raise AudioDecodeError('FFmpeg is required to decode this audio container')

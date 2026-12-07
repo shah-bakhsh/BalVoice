@@ -61,3 +61,17 @@ def test_real_decode_dedup_silence_quarantine_and_repeatable_resume(tmp_path):
     assert (output / 'manifest.jsonl').read_bytes() == manifest
     assert [p.stat().st_mtime_ns for p in audio_paths] == times
     assert 'person ' not in (output / 'report.json').read_text()
+
+
+def test_changed_consent_cannot_reuse_stale_policy_receipts(tmp_path):
+    import pytest
+    source = make_source(tmp_path / 'source.zip')
+    private = tmp_path / 'private'
+    audit = audit_archive(source, private, tmp_path / 'intake.json')
+    output = tmp_path / 'processed'
+    prepare_archive(source, private, output, workers=1)
+    (private / 'consent_assertion.json').write_text(json.dumps({
+        'source_archive_sha256': audit['source_archive_sha256'], 'status': 'user_attested',
+        'scope': ['speech_synthesis_training', 'synthetic_voice_publication']}))
+    with pytest.raises(ValueError, match='inputs/code changed'):
+        prepare_archive(source, private, output, workers=1)

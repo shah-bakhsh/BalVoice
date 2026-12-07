@@ -73,3 +73,12 @@ def test_development_exposed_speakers_and_audio_links_cannot_be_holdouts():
     result, _ = assign_splits(source, must_train_speakers=['s0', 's2'])
     assert all(row['partition'] == 'train' for row in result if row['speaker_id'] in {'s0', 's2', 's4'})
     assert_disjoint(result, 'speaker_id')
+
+
+def test_pilot_references_cannot_survive_in_validation_or_test():
+    source = rows_for_groups([30, 20, 10, 5, 3])
+    preliminary, _ = assign_splits(source)
+    exposed = next(row['text_original'] for row in preliminary if row['partition'] == 'test')
+    result, exclusions = assign_splits(source, exposed_texts=[exposed])
+    assert not any(row['partition'] != 'train' and row['text_normalized'] == exposed for row in result)
+    assert any(row['reason'] == 'development_text_exposure' for row in exclusions)

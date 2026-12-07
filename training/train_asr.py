@@ -12,9 +12,10 @@ import torch
 
 from balvoice.asr.data import SpeechExamples
 from balvoice.asr.model import ASRConfig, add_lora, load_asr, transcribe
-from balvoice.asr.state import TrainingState, config_digest, epoch_order, restore_optimizer, save_checkpoint, verify_snapshot
+from balvoice.asr.state import TrainingState, config_digest, discover_checkpoints, epoch_order, restore_optimizer, save_checkpoint, verify_snapshot
 from balvoice.audio.decode import decode_audio
 from balvoice.datasets.intake import digest_file, write_json, write_rows
+from balvoice.datasets.preflight import validate_partitions
 from balvoice.evaluation.asr import score_asr
 
 
@@ -67,7 +68,7 @@ def evaluate(model, processor, config, rows, root, output):
 
 def main(root):
     root = Path(root)
-    processed = root / 'private/processed_v1'
+    processed = root / 'private/processed_v2'
     manifest = processed / 'partitions.jsonl'
     run = root / 'private/asr_tiny_v1'
     run.mkdir(exist_ok=True, mode=0o700)
@@ -76,32 +77,34 @@ def main(root):
         raise ValueError('Real update/reload diagnostic must pass first')
     config = ASRConfig(max_new_tokens=440)
     rows = read_rows(manifest)
+    expected_source = json.loads((root / 'project.json').read_text())['source_sha256']
+    exposure = json.loads((root / 'private/development_exposure.json').read_text())
+    preflight = validate_partitions(rows, processed, expected_source, exposure['text_original'])
+    write_json(run / 'preflight.json', preflight)
     training = [r for r in rows if r['partition'] == 'train']
     validation = sorted((r for r in rows if r['partition'] == 'validation'), key=lambda r: r['id'])
     test = sorted((r for r in rows if r['partition'] == 'test'), key=lambda r: r['id'])
     if not all([training, validation, test]):
         raise ValueError('All frozen partitions are required')
+    if (run / 'conditioning.json').exists():
+        config = replace(config, language=json.loads((run / 'conditioning.json').read_text())['language'])
     parameters = {'asr': asdict(config), 'partition_manifest_sha256': digest_file(manifest),
                   'epochs': 2, 'effective_batch_size': 8, 'micro_batch_size': 2,
                   'learning_rate': .0002, 'lora_rank': 16, 'seed': 42,
                   'checkpoint_every': 100, 'validate_every': 200, 'early_stopping_patience': 5,
                   'validation_selection_records': 64, 'calibration_records': 24,
                   'final_test_policy': 'all frozen test rows; no silent failures/exclusions',
-                  'selection_metric': 'token-weighted loss on deterministic 64-row validation subset'}
+                  'selection_metric': 'token-weighted loss on deterministic 64-row validation subset',
+                  'conditioning_sha256': digest_file(run / 'conditioning.json') if (run / 'conditioning.json').exists() else None,
+                  'implementation_sha256': {str(path.relative_to(Path(__file__).parents[1])): digest_file(path)
+                      for path in [Path(__file__), *sorted((Path(__file__).parents[1] / 'src/balvoice/asr').glob('*.py'))]}}
     identity = config_digest(parameters)
-    if (run / 'run_config.json').exists():
-        if json.loads((run / 'run_config.json').read_text()) != parameters:
-            raise ValueError('Run configuration changed; preserve run and start a new directory')
-    else:
-        write_json(run / 'run_config.json', parameters)
     checkpoints = run / 'checkpoints'
-    resume = None
-    if (checkpoints / 'latest.json').exists():
-        name = json.loads((checkpoints / 'latest.json').read_text())['checkpoint']
-        if Path(name).name != name or not name.startswith('step_'):
-            raise ValueError('Unsafe checkpoint pointer')
-        resume = checkpoints / name
-        verify_snapshot(resume, identity)
+    if (run / 'run_config.json').exists() and json.loads((run / 'run_config.json').read_text()) != parameters:
+        raise ValueError('Frozen run configuration/evidence changed; preserve run and use a new directory')
+    if any(checkpoints.glob('step_*')) and not (run / 'conditioning.json').exists():
+        raise ValueError('Conditioning evidence missing; never recalibrate an adapted checkpoint')
+    resume, _ = discover_checkpoints(checkpoints, identity)
     torch.manual_seed(parameters['seed'])
     model, processor = load_asr(config, resume, trainable=bool(resume))
     # Conditioning is chosen only with validation data before any adaptation.
@@ -114,11 +117,20 @@ def main(root):
                                         run / f'calibration_{language}.jsonl')
         chosen = min(scores, key=lambda lang: (scores[lang]['cer'], scores[lang]['wer']))
         write_json(run / 'conditioning.json', {'language': chosen, 'scores': scores,
-                                              'selection_partition': 'validation', 'records_per_candidate': 24})
+                                              'selection_partition': 'validation', 'records_per_candidate': 24,
+                                              'validation_record_ids': [row['id'] for row in validation[:24]],
+                                              'base_revision': config.revision,
+                                              'partition_manifest_sha256': digest_file(manifest)})
     conditioning = json.loads((run / 'conditioning.json').read_text())['language']
     config = replace(config, language=conditioning)
     processor.tokenizer.set_prefix_tokens(language=conditioning, task='transcribe', predict_timestamps=False)
     model.generation_config.language = conditioning
+    parameters['asr'] = asdict(config)
+    parameters['conditioning_sha256'] = digest_file(run / 'conditioning.json')
+    identity = config_digest(parameters)
+    if (run / 'run_config.json').exists() and json.loads((run / 'run_config.json').read_text()) != parameters:
+        raise ValueError('Run configuration changed after conditioning')
+    write_json(run / 'run_config.json', parameters)
     if resume is None:
         add_lora(model, rank=parameters['lora_rank'])
     trainable = [p for p in model.parameters() if p.requires_grad]
@@ -134,6 +146,11 @@ def main(root):
         raise ValueError('Not enough eligible supervised examples')
     processor.save_pretrained(run / 'processor')
     history = run / 'training_history.jsonl'
+    if history.exists():
+        # Drop only post-snapshot progress that would otherwise be duplicated
+        # when replaying the last uncommitted optimizer interval.
+        committed = [item for item in read_rows(history) if item['optimizer_updates'] <= state.optimizer_updates]
+        write_rows(history, committed)
     started = time.monotonic()
     while state.epoch < parameters['epochs'] and state.bad_validations < parameters['early_stopping_patience']:
         order = epoch_order(training_ids, state.epoch, parameters['seed'])
@@ -168,7 +185,8 @@ def main(root):
             item['validation_subset_loss'] = measured
             item['validation_subset_records'] = len(validation_ids)
         if state.optimizer_updates % parameters['checkpoint_every'] == 0 or should_validate:
-            checkpoint = save_checkpoint(model, optimizer, state, identity, checkpoints)
+            checkpoint = save_checkpoint(model, optimizer, state, identity, checkpoints,
+                                         validation_loss=measured if should_validate else None)
             if should_validate and improved:
                 write_json(run / 'best.json', {'checkpoint': checkpoint.name, 'validation_subset_loss': state.best_validation_loss})
         with history.open('a', encoding='utf8') as handle:
@@ -177,7 +195,9 @@ def main(root):
                                                   elapsed_this_process_seconds=time.monotonic() - started,
                                                   target_epochs=parameters['epochs'], train_records=len(training_ids)))
     write_json(root / 'train_status.json', {'phase': 'final_evaluation', 'optimizer_updates': state.optimizer_updates})
-    best = checkpoints / json.loads((run / 'best.json').read_text())['checkpoint']
+    _, best = discover_checkpoints(checkpoints, identity)
+    if best is None:
+        raise ValueError('No complete validation-scored checkpoint')
     verify_snapshot(best, identity)
     del model, optimizer
     gc.collect()
@@ -191,7 +211,8 @@ def main(root):
     result = {'architecture': 'openai/whisper-tiny with original BalVoice rank-16 q/v LoRA',
               'base_revision': config.revision, 'conditioning': conditioning,
               'optimizer_updates': state.optimizer_updates, 'examples_seen': state.examples_seen,
-              'eligible_training_records': len(training_ids), 'training_label_excluded_records': len(examples.exclusions),
+              'eligible_training_records': len(training_ids),
+              'training_label_excluded_records': sum(row['id'] in {r['id'] for r in training} for row in examples.exclusions),
               'best_checkpoint': best.name, 'test': adapted_metrics, 'baseline_test': baseline_metrics,
               'validation': validation_metrics, 'native_reviewed_records': 0,
               'natural_person_independence_verified': False,

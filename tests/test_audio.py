@@ -36,6 +36,12 @@ def test_resampling_preserves_duration(tmp_path):
     assert result.sampling_rate==16000 and abs(result.duration_seconds-.75)<0.001
 
 
+def test_out_of_policy_wav_header_is_rejected_before_unbounded_resampling(tmp_path):
+    source = wav(tmp_path / 'rate.wav', np.zeros(40), rate=4_000_000)
+    with pytest.raises(AudioDecodeError, match='source rate'):
+        decode_audio(source, ffmpeg='this-command-must-not-be-run')
+
+
 def test_decoder_limits_are_explicit_not_silent_training_truncation(tmp_path):
     result=decode_audio(wav(tmp_path/'long.wav',tone(2)),max_seconds=.5)
     assert result.capped and len(result.samples)==8000

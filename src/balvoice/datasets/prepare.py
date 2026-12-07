@@ -46,6 +46,8 @@ def prepare_archive(source, private, output, workers=4):
     signature = {'source_sha256': source_sha, 'input_sha256': digest_file(private / 'accepted.jsonl'),
                  'rate': 16000, 'format': 'PCM_16_WAV', 'max_seconds': 30,
                  'code': {name: digest_file(package / name) for name in modules}}
+    signature['policy_inputs'] = {name: digest_file(private / name) if (private / name).exists() else None
+                                  for name in ['consent_assertion.json', 'speaker_group_types.json']}
     marker = output / 'preparation.json'
     if marker.exists() and json.loads(marker.read_text()) != signature:
         raise ValueError('Preparation inputs/code changed; preserve this run and use a new output directory')

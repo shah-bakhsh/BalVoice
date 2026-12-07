@@ -6,7 +6,7 @@ import math
 from balvoice.text.normalize import normalize_text
 
 
-def assign_splits(rows, seed=42, fractions=(.8, .1, .1), must_train_speakers=()):
+def assign_splits(rows, seed=42, fractions=(.8, .1, .1), must_train_speakers=(), exposed_texts=()):
     if len(fractions) != 3 or any(x <= 0 for x in fractions) or abs(sum(fractions) - 1) > 1e-9:
         raise ValueError('Expected three positive partition fractions summing to one')
     rows = sorted((dict(row) for row in rows), key=lambda row: row['id'])
@@ -50,7 +50,9 @@ def assign_splits(rows, seed=42, fractions=(.8, .1, .1), must_train_speakers=())
     targets = dict(zip(names, [total * fraction for fraction in fractions]))
     actual = dict.fromkeys(names, 0.)
     counts = dict.fromkeys(names, 0)
-    forced = {find(speaker) for speaker in must_train_speakers if speaker in parent}
+    if set(must_train_speakers) - set(parent):
+        raise ValueError('Unknown development speaker; source/key identity must be checked')
+    forced = {find(speaker) for speaker in must_train_speakers}
     if len(groups) - len(forced) < 2:
         raise ValueError('At least three independent groups with two unexposed holdout groups are required')
     for key in sorted(forced):
@@ -75,12 +77,17 @@ def assign_splits(rows, seed=42, fractions=(.8, .1, .1), must_train_speakers=())
     # Keep final test untouched by training/validation selection. Exclude lower
     # priority repeats, without moving whole speaker groups to other partitions.
     priority = {'train': 0, 'validation': 1, 'test': 2}
+    exposed = {normalize_text(text) for text in exposed_texts}
+    exposure_exclusions = [{'id': row['id'], 'reason': 'development_text_exposure'} for row in rows
+                           if row['partition'] != 'train' and normalize_text(row['text_original']) in exposed]
+    excluded_ids = {row['id'] for row in exposure_exclusions}
+    rows = [row for row in rows if row['id'] not in excluded_ids]
     text_partition = {}
     for row in rows:
         text = normalize_text(row['text_original'])
         if text:
             text_partition[text] = max(text_partition.get(text, -1), priority[row['partition']])
-    retained, exclusions = [], []
+    retained, exclusions = [], exposure_exclusions
     for row in rows:
         text = normalize_text(row['text_original'])
         if not text or priority[row['partition']] < text_partition[text]:
