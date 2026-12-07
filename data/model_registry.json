@@ -1,0 +1,85 @@
+{
+  "audited_date": "2026-12-07",
+  "models": [
+    {
+      "id": "openai/whisper-tiny",
+      "revision": "169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+      "declared_license": "apache-2.0",
+      "source_url": "https://huggingface.co/openai/whisper-tiny",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "openai/whisper-small",
+      "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "declared_license": "apache-2.0",
+      "source_url": "https://huggingface.co/openai/whisper-small",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "openai/whisper-medium",
+      "revision": "abdf7c39ab9d0397620ccaea8974cc764cd0953e",
+      "declared_license": "apache-2.0",
+      "source_url": "https://huggingface.co/openai/whisper-medium",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "openai/whisper-large-v3",
+      "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+      "declared_license": "apache-2.0",
+      "source_url": "https://huggingface.co/openai/whisper-large-v3",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "microsoft/speecht5_tts",
+      "revision": "30fcde30f19b87502b8435427b5f5068e401d5f6",
+      "declared_license": "mit",
+      "source_url": "https://huggingface.co/microsoft/speecht5_tts",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "microsoft/speecht5_hifigan",
+      "revision": "bb6f429406e86a9992357a972c0698b22043307d",
+      "declared_license": "mit",
+      "source_url": "https://huggingface.co/microsoft/speecht5_hifigan",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "facebook/mms-tts-bcc-script_arabic",
+      "revision": "947d57214066cadf68d191844b66ff829e23c551",
+      "declared_license": "cc-by-nc-4.0",
+      "source_url": "https://huggingface.co/facebook/mms-tts-bcc-script_arabic",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "facebook/mms-tts-bcc-script_latin",
+      "revision": "e2b8c7e39107e61f7b1b6ff3a5f5ecbb3c1cfe48",
+      "declared_license": "cc-by-nc-4.0",
+      "source_url": "https://huggingface.co/facebook/mms-tts-bcc-script_latin",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "k2-fsa/OmniVoice",
+      "revision": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1",
+      "declared_license": null,
+      "source_url": "https://huggingface.co/k2-fsa/OmniVoice",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    },
+    {
+      "id": "SWivid/F5-TTS",
+      "revision": "84e5a410d9cead4de2f847e7c9369a6440bdfaca",
+      "declared_license": "cc-by-nc-4.0",
+      "source_url": "https://huggingface.co/SWivid/F5-TTS",
+      "remote_code_allowed": false,
+      "upstream_metrics_are_project_metrics": false
+    }
+  ]
+}

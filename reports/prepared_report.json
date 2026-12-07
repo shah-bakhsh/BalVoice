@@ -1,0 +1,83 @@
+{
+  "source_archive_sha256": "00d9a4ee337f2300b4e2775276c2455bb5eb96b8bf7af065eb4fa1b4079e1915",
+  "input_records": 13637,
+  "decoded_records": 13497,
+  "decode_capped_records": 0,
+  "decoded_hours_lower_bound": 15.32721763888889,
+  "measured_decoded_hours": 15.32721763888889,
+  "retained_records": 13459,
+  "retained_measured_hours": 15.280410694444443,
+  "quarantined_records": 178,
+  "quarantine_by_reason": {
+    "audio_decode_failure": 140,
+    "duplicate_audio_same_text": 38
+  },
+  "retained_dialects": {
+    "southern": 11996,
+    "eastern": 1353,
+    "western": 110
+  },
+  "retained_scripts": {
+    "arabic": 13400,
+    "mixed": 56,
+    "latin": 3
+  },
+  "retained_speaker_labels": 17,
+  "speaker_person_identity_verified": false,
+  "native_reviewed_records": 0,
+  "near_duplicate_method": "64-bit SimHash bands/duration candidates + >=0.998 gain-invariant waveform correlation",
+  "near_duplicate_complete_detection_claimed": false,
+  "candidate_comparisons": 196228,
+  "near_duplicate_edges": 0,
+  "tts_permission": "user_attested",
+  "preflight": {
+    "records": 13225,
+    "source_sha256": "00d9a4ee337f2300b4e2775276c2455bb5eb96b8bf7af065eb4fa1b4079e1915",
+    "checks": "canonical bytes, containment, durations, source and speaker/audio/text/development separation"
+  },
+  "partitions": {
+    "train": {
+      "records": 11397,
+      "hours": 12.415417361111112,
+      "speaker_labels": 2,
+      "dialects": {
+        "southern": 11397
+      },
+      "scripts": {
+        "arabic": 11352,
+        "mixed": 44,
+        "latin": 1
+      }
+    },
+    "validation": {
+      "records": 1349,
+      "hours": 2.13396,
+      "speaker_labels": 1,
+      "dialects": {
+        "eastern": 1349
+      },
+      "scripts": {
+        "arabic": 1338,
+        "mixed": 9,
+        "latin": 2
+      }
+    },
+    "test": {
+      "records": 479,
+      "hours": 0.48741111111111113,
+      "speaker_labels": 14,
+      "dialects": {
+        "southern": 365,
+        "western": 110,
+        "eastern": 4
+      },
+      "scripts": {
+        "arabic": 476,
+        "mixed": 3
+      }
+    }
+  },
+  "split_excluded_records": 234,
+  "split_protocol": "Duration-targeted 80/10/10 whole connected speaker/audio groups; actual ratios reported, development speakers forced to training; strict normalized cross-partition transcript repeats excluded from lower priority train/validation.",
+  "natural_person_independence_verified": false
+}

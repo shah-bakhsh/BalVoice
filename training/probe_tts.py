@@ -1,0 +1,108 @@
+"""Consent-scoped TTS update/reload diagnostic; not a speech-quality claim."""
+from dataclasses import asdict
+import json
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+import torch
+from safetensors.torch import load_file, save_file
+
+from balvoice.audio.decode import decode_audio
+from balvoice.datasets.intake import write_json
+from balvoice.text.normalize import normalize_text
+from balvoice.tts.model import TTSConfig, add_tts_lora, collate_tts, load_tts, training_characters
+
+
+def main(root):
+    root = Path(root)
+    rows = [json.loads(line) for line in (root / 'private/tts_data_v1/partitions.jsonl').read_text().splitlines()]
+    eligible = [row for row in rows if row['tts_partition'] == 'train']
+    voices = sorted({row['voice_id'] for row in eligible})
+    if not voices:
+        raise ValueError('No consent-scoped training voice groups')
+    config = TTSConfig()
+    write_json(root / 'tts_status.json', {'phase': 'loading_pinned_tts_base', 'training_complete': False})
+    torch.manual_seed(42)
+    model, processor = load_tts(config, training_characters(rows))
+    output = root / 'private/tts_pilot_adapter'
+    if output.exists():
+        raise ValueError('Existing diagnostic adapter preserved; choose a fresh run')
+    voice_index = {voice: index for index, voice in enumerate(voices)}
+    selected = [min((row for row in eligible if row['voice_id'] == voice),
+                    key=lambda row: (row['duration_seconds'], row['id'])) for voice in voices]
+    features = []
+    processed = root / 'private/processed_v2'
+    for row in selected:
+        path = processed / row['audio_path']
+        if not path.resolve().is_relative_to(processed.resolve()) or path.is_symlink():
+            raise ValueError('TTS canonical path is unsafe')
+        from balvoice.datasets.intake import digest_file
+        if digest_file(path) != row['canonical_file_sha256']:
+            raise ValueError('TTS canonical audio integrity failure')
+        audio = decode_audio(path)
+        example = processor(text=normalize_text(row['text_original']), audio_target=audio.samples,
+                            sampling_rate=16000, return_attention_mask=False)
+        if processor.tokenizer.unk_token_id in example['input_ids']:
+            raise ValueError('Training text contains unknown TTS tokens')
+        features.append({'input_ids': example['input_ids'], 'labels': np.asarray(example['labels'][0]),
+                         'voice_index': voice_index[row['voice_id']]})
+    add_tts_lora(model)
+    speaker_vectors = torch.nn.Parameter(torch.randn(len(voices), model.config.speaker_embedding_dim))
+    trainable = [p for p in model.parameters() if p.requires_grad] + [speaker_vectors]
+    optimizer = torch.optim.AdamW(trainable, lr=.0002)
+    losses, timings = [], []
+    model.train()
+    for step in range(12):
+        start = time.monotonic()
+        optimizer.zero_grad(set_to_none=True)
+        batch = collate_tts(processor, features, speaker_vectors, model.config.reduction_factor)
+        loss = model(**batch).loss
+        if not torch.isfinite(loss):
+            raise ValueError('Non-finite TTS training loss')
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(trainable, 1.)
+        optimizer.step()
+        losses.append(loss.item())
+        timings.append(time.monotonic() - start)
+        write_json(root / 'tts_status.json', {'phase': 'diagnostic_updates', 'optimizer_updates': step + 1,
+                                            'loss': losses[-1], 'training_complete': False})
+    model.eval()
+    comparison_rng = torch.get_rng_state()
+    with torch.no_grad():
+        batch = collate_tts(processor, features, speaker_vectors, model.config.reduction_factor)
+        before = model(**batch).loss.item()
+    model.save_pretrained(output, safe_serialization=True)
+    processor.save_pretrained(output)
+    save_file({'speaker_vectors': speaker_vectors.detach()}, output / 'speaker_vectors.safetensors')
+    del optimizer, trainable, model
+    reloaded, processor = load_tts(config, adapter=output)
+    vectors = load_file(output / 'speaker_vectors.safetensors')['speaker_vectors']
+    reloaded.eval()
+    torch.set_rng_state(comparison_rng)
+    with torch.no_grad():
+        actual = reloaded(**collate_tts(processor, features, vectors, reloaded.config.reduction_factor)).loss.item()
+    if not np.isclose(before, actual, rtol=1e-5, atol=1e-5):
+        raise ValueError('TTS adapter reload changed seeded inference loss')
+    # SpeechT5's speech decoder prenet may intentionally retain inference dropout.
+    # Seed comparisons must use the same generator state before each forward.
+    # The full synthesis check is separate; never call this MOS/intelligibility.
+    report = {'config': asdict(config), 'purpose': 'training_development_diagnostic_not_quality_benchmark',
+              'voices': len(voices), 'training_records_used': len(features), 'optimizer_updates': len(losses),
+              'losses': losses, 'mean_update_seconds': float(np.mean(timings)),
+              'saved_adapter_loss': before, 'reloaded_adapter_loss': actual,
+              'adapter_reload_pass': True, 'full_training_complete': False,
+              'native_mos': None, 'latin_speech_validated': False, 'synthetic_audio_quality_validated': False}
+    write_json(root / 'tts_probe_report.json', report)
+    write_json(root / 'tts_status.json', {'phase': 'diagnostic_complete', 'optimizer_updates': len(losses),
+                                        'training_complete': False, 'public_release_ready': False})
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1])
+    except Exception as exc:
+        write_json(Path(sys.argv[1]) / 'tts_status.json', {'phase': 'failed', 'error_type': type(exc).__name__,
+                                                        'error': str(exc)[:500], 'training_complete': False})
+        raise

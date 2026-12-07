@@ -7,7 +7,6 @@ from pathlib import Path
 import sys
 import time
 
-import numpy as np
 import torch
 
 from balvoice.asr.data import SpeechExamples
@@ -66,16 +65,20 @@ def evaluate(model, processor, config, rows, root, output):
     return metrics
 
 
-def main(root):
+def main(root, tier='tiny'):
     root = Path(root)
     processed = root / 'private/processed_v2'
     manifest = processed / 'partitions.jsonl'
-    run = root / 'private/asr_tiny_v1'
+    revisions = {'tiny': '169d4a4341b33bc18d8881c4b69c2e104e1cc0af',
+                 'small': '973afd24965f72e36ca33b3055d56a652f456b4d'}
+    if tier not in revisions:
+        raise ValueError('Only measured tiny/small CPU profiles are implemented')
+    run = root / f'private/asr_{tier}_v1'
     run.mkdir(exist_ok=True, mode=0o700)
     probe = json.loads((root / 'probe_status.json').read_text())
     if probe.get('phase') != 'complete' or not probe.get('adapter_reload_pass'):
         raise ValueError('Real update/reload diagnostic must pass first')
-    config = ASRConfig(max_new_tokens=440)
+    config = ASRConfig(base_model=f'openai/whisper-{tier}', revision=revisions[tier], max_new_tokens=440)
     rows = read_rows(manifest)
     expected_source = json.loads((root / 'project.json').read_text())['source_sha256']
     exposure = json.loads((root / 'private/development_exposure.json').read_text())
@@ -86,6 +89,20 @@ def main(root):
     test = sorted((r for r in rows if r['partition'] == 'test'), key=lambda r: r['id'])
     if not all([training, validation, test]):
         raise ValueError('All frozen partitions are required')
+    comparison = root / 'baseline_comparison.json'
+    if comparison.exists() and not (run / 'conditioning.json').exists():
+        evidence = json.loads(comparison.read_text())
+        if evidence.get('status') != 'complete' or evidence['partition_manifest_sha256'] != digest_file(manifest):
+            raise ValueError('Base comparison is incomplete or uses different partitions')
+        candidate = evidence['models'][tier]
+        if candidate['config']['revision'] != config.revision:
+            raise ValueError('Baseline comparison revision differs from training base')
+        scores = candidate['conditioning']
+        language = min(scores, key=lambda value: (scores[value]['cer'], scores[value]['wer']))
+        write_json(run / 'conditioning.json', {'language': language, 'scores': scores,
+                   'selection_partition': 'validation', 'records_per_candidate': len(evidence['validation_record_ids']),
+                   'validation_record_ids': evidence['validation_record_ids'], 'base_revision': config.revision,
+                   'partition_manifest_sha256': digest_file(manifest), 'comparison_sha256': digest_file(comparison)})
     if (run / 'conditioning.json').exists():
         config = replace(config, language=json.loads((run / 'conditioning.json').read_text())['language'])
     parameters = {'asr': asdict(config), 'partition_manifest_sha256': digest_file(manifest),
@@ -117,7 +134,7 @@ def main(root):
                                         run / f'calibration_{language}.jsonl')
         chosen = min(scores, key=lambda lang: (scores[lang]['cer'], scores[lang]['wer']))
         write_json(run / 'conditioning.json', {'language': chosen, 'scores': scores,
-                                              'selection_partition': 'validation', 'records_per_candidate': 24,
+                                              'selection_partition': 'validation', 'records_per_candidate': min(24, len(validation)),
                                               'validation_record_ids': [row['id'] for row in validation[:24]],
                                               'base_revision': config.revision,
                                               'partition_manifest_sha256': digest_file(manifest)})
@@ -184,7 +201,7 @@ def main(root):
                             bad_validations=0 if improved else state.bad_validations + 1)
             item['validation_subset_loss'] = measured
             item['validation_subset_records'] = len(validation_ids)
-        if state.optimizer_updates % parameters['checkpoint_every'] == 0 or should_validate:
+        if state.optimizer_updates == 1 or state.optimizer_updates % parameters['checkpoint_every'] == 0 or should_validate:
             checkpoint = save_checkpoint(model, optimizer, state, identity, checkpoints,
                                          validation_loss=measured if should_validate else None)
             if should_validate and improved:
@@ -208,7 +225,7 @@ def main(root):
     gc.collect()
     baseline, _ = load_asr(config)
     baseline_metrics = evaluate(baseline, processor, config, test, processed, run / 'test_baseline.jsonl')
-    result = {'architecture': 'openai/whisper-tiny with original BalVoice rank-16 q/v LoRA',
+    result = {'architecture': config.base_model + ' with original BalVoice rank-16 q/v LoRA',
               'base_revision': config.revision, 'conditioning': conditioning,
               'optimizer_updates': state.optimizer_updates, 'examples_seen': state.examples_seen,
               'eligible_training_records': len(training_ids),
@@ -226,7 +243,7 @@ def main(root):
 
 if __name__ == '__main__':
     try:
-        main(sys.argv[1])
+        main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'tiny')
     except Exception as exc:
         write_json(Path(sys.argv[1]) / 'train_status.json', {'phase': 'failed', 'error_type': type(exc).__name__, 'error': str(exc)[:500]})
         raise

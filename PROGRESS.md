@@ -15,12 +15,12 @@
 
 | Component | Current status |
 |---|---|
-| BalSpeech intake/quality/splits | IN PROGRESS |
-| BalASR-Small | NOT STARTED; CPU-sized baseline selection planned |
+| BalSpeech intake/quality/splits | VERIFIED:13,459retained/15.2804h;13,225partitioned after234text exclusions |
+| BalASR-Small | FULL TRAINING LAUNCHED onWhisper-small; latest step blocked from monitoring |
 | BalASR-Medium/Large | BLOCKED for full training by unusable CUDA |
-| BalTTS / Multispeaker | IN PROGRESS: user-attested synthesis permission recorded; data quality/model resources still to validate |
+| BalTTS / Multispeaker | LOCAL DATA/MODEL DIAGNOSTIC CODE PREPARED; user permission recorded; server TTS execution pending |
 | BalG2P | NOT STARTED; pronunciation evidence needed |
-| BalSpeechBench | NOT STARTED; no native-independent benchmark certification |
+| BalSpeechBench |479-rowtestpartitionfrozen; no native-independent benchmark certification |
 | BalVoice conversation | BLOCKED: no validated generator/TTS chain |
 | API / Studio | NOT STARTED |
 | New publication | NOT STARTED |
@@ -42,3 +42,21 @@ Source transfer is privately staged under~/test/balvoice-20261207-run01 with0700
 - Independent review of initialcommit4542356 identified pre-launch blockers: pilot transcript overlap, interrupted checkpoint-pointer commits, conditioning identity, full-input integrity, actualprivate-root ignores, bounded WAV source rates, and stale consent receipt reuse. Regression tests were added before fixes.47lightweighttests nowpass; the real model/checkpoint integration test is being run separately on the server.
 - Ruling: preserve the partly processed first data run and use private/processed_v2 after review changes to the frozen decoder/policy code. Only the owned preparation process was stopped. New preprocessing binds consent and speaker-group evidence hashes; pilot texts are excluded from both holdouts and the source must match the experiment's known archive hash.
 - Whole-group splits report actual ratios;17provided labels are not17verified people. Full-data ASR training, TTS training, evaluation and new publication are still pending. Tiny/small validation and CPU comparison is implemented to inform the practical first tier.
+
+## Full audio preparation verified
+
+- Server preparationv2 completed:13,497filesdecoded;15.3272decodedhours;0durationcapped.140decodefailuresquarantined,38same-audio/same-textduplicatesremoved.13,459recordings/15.2804measuredhoursretained before split exclusions.196,228acousticcandidatecomparisons ran; no extra near-duplicate edges verified. This is a conservative screen, not proof all perceptual duplicates were found.
+-234additionalrecords excluded by cross-partition/development transcript protections. Frozen partitions:train11,397/12.4154h/2Southernprovidedlabels;validation1,349/2.1340h/1Easternaggregateprovidedlabel;test479/0.4874h/14providedlabels(Southern365,Western110,Eastern4). Person independence is unverified; the source-aggregate validation group is not claimed to be one person.
+- Retained script classification:Arabic13,400,mixed56,Latin3. These3Latin-letter labels are not a validated Latin Balochi speech corpus. Keep Latin speech capabilities unverified.
+- All48tests passed on the actual server in18.05seconds, including real gradient update, safetensors reload and optimizer/RNG continuation. One warning accurately reports the broken CUDA driver; CPU tests passed. Fresh isolated probes still cannot allocate on either GPU; GPU1UnknownErrorpersists.
+- Public-safe aggregate evidence copied toreports/{prepared_report,probe_report,runtime_versions}.json. Full references, predictions, source names and recordings remain private. Tiny/small24-rowvalidationconditioningandCPUtimingcomparisonisrunning;fulltraininghasnotyetstarted.
+
+## First full ASR job launched; latest monitoring is blocked by connectivity
+
+- The24-rowvalidation comparison completed on identical records. Whisper-tiny37,760,640parameters,Urduconditioning:CER1.12718/WER1.87446;Whisper-small241,734,912parameters,Urduconditioning:CER0.47670/WER0.91342. Persian conditioning was worse for both. These are unadapted validation-subset errors, not final test results.
+- Small's three2-exampleCPUtrainingupdates took13.019,13.007,11.554seconds. Ruling: choose actualWhisper-small forBalASR-Small because of the substantially better measured validation errors and feasible existing-server memory. Twoepochs are projected roughly42CPUhours; this is a timing estimate, not a completion guarantee. Tiny remains a diagnostic/baseline, not a falsely named final Small release.
+- A six-real-record complete-pipeline diagnostic finished twooptimizerupdates, selected a validation checkpoint and ran final baseline/adapted evaluation. It remains private and explicitly not full training. Full source manifest and final held-out test remain separate.
+- The fullSmalljob was launched as serverPID365537 with twoepochs and the11,397-recordtrainingpartition. Its actual eligible-label count is established inside the run after decoder-length checks. A checkpoint is saved after the first real optimizer update and subsequently at100-update intervals or validation. No final training completion or publication is claimed.
+- Current blocker: after launch, this Windows computer lost hostname resolution and rawTCPconnection to the known serveraddress fails withWindows10013(accessdenied). Tailscale service/self/server still reportonline. No firewall/VPN/DNS/TLS protections were changed or bypassed. A user check of Jupyter withVPNdisconnected has been requested. The last training launch receipt is preserved; current optimizer progress cannot yet be verified.
+- Hugging Face CLI authentication is verified asshah-bakhsh. The connector currently fails transport, so the authenticated CLI remains the publication fallback. No new empty model repositories were created. Full training, held-out evaluation, clean loading, documentation and release gates must complete before final upload/publication.
+- TTS data selection and SpeechT5 character-extension/LoRA/collation diagnostic code are prepared locally. They enforce user-attested permission, exclude ASR holdouts and aggregate source labels, preserve unseen TTS prompts, and make no Latin-speech or native-voice certification claims. Actual TTS preparation/model loading/training has NOT run because the connection was lost.51localtests pass; real server integration count remains48frombefore the newTTSmodules.
