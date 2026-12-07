@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "balvoice"
+version = "0.1.0"
+description = "Evidence-based Balochi speech data, adaptation and evaluation tools"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0,<3", "scipy>=1.14,<2"]
+
+[project.optional-dependencies]
+training = ["torch>=2.8", "transformers==5.22.2", "peft==0.21.2", "accelerate==1.15.0", "soundfile==0.14.0", "jiwer==4.0.0"]
+dev = ["pytest>=9,<10", "ruff==0.17.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+

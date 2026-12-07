@@ -1,0 +1,55 @@
+{
+  "source_archive_sha256": "00d9a4ee337f2300b4e2775276c2455bb5eb96b8bf7af065eb4fa1b4079e1915",
+  "archive_bytes": 1156578942,
+  "archive_crc": "PASS",
+  "metadata_records": 14055,
+  "physical_audio_files": 13637,
+  "available_audio_records": 13637,
+  "quarantined_records": 418,
+  "quarantine_by_reason": {
+    "missing_audio": 418
+  },
+  "unreferenced_audio_files": 0,
+  "tts_records": 0,
+  "provided_speaker_labels": 17,
+  "available_speaker_label_counts": {
+    "spk_beb15d43fe2b4e90": 29,
+    "spk_8c748bc3051d277f": 22,
+    "spk_531b2a509e93a238": 5173,
+    "spk_5c325f1eab04302b": 6635,
+    "spk_3bd6b31e3e14b1a2": 160,
+    "spk_73c3b046d93971b9": 198,
+    "spk_1f54475ea4f3a284": 14,
+    "spk_bf6c52af42366ac7": 1349,
+    "spk_d5efbd47dca71c60": 12,
+    "spk_3c416191015e7840": 2,
+    "spk_43ac4b393fc4337b": 22,
+    "spk_00f07210b6ef5719": 4,
+    "spk_663f47eb82fc844d": 1,
+    "spk_d634b34d319d6122": 1,
+    "spk_a79edf99670a9ec3": 4,
+    "spk_50064d0f1bc548d3": 6,
+    "spk_214ce6f1f9942626": 5
+  },
+  "speaker_person_identity_verified": false,
+  "dialect_original_counts": {
+    "southern": 12575,
+    "western": 127,
+    "Eastern": 1349,
+    "eastern": 4
+  },
+  "available_dialect_counts": {
+    "southern": 12174,
+    "western": 110,
+    "eastern": 1353
+  },
+  "declared_audio_hours": 16.613466666666767,
+  "available_declared_audio_hours": 16.105622777777864,
+  "measured_audio_hours": null,
+  "license": "cc-by-4.0",
+  "license_evidence": "source archive dataset_info.json",
+  "license_independently_verified": false,
+  "audio_decoding_checked": false,
+  "native_project_reviewed_records": 0,
+  "ready_for_training": false
+}
