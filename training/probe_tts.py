@@ -12,14 +12,21 @@ from safetensors.torch import load_file, save_file
 from balvoice.audio.decode import decode_audio
 from balvoice.asr.state import TrainingState, config_digest
 from balvoice.datasets.intake import write_json
+from balvoice.datasets.preflight import validate_partitions
 from balvoice.text.normalize import normalize_text
 from balvoice.tts.model import TTSConfig, add_tts_lora, collate_tts, load_tts, save_tts_adapter, training_characters
 from balvoice.tts.state import restore_tts_optimizer, save_tts_checkpoint
+from balvoice.tts.preflight import validate_tts_rows
 
 
 def main(root):
     root = Path(root)
     rows = [json.loads(line) for line in (root / 'private/tts_data_v1/partitions.jsonl').read_text().splitlines()]
+    canonical = [json.loads(line) for line in (root / 'private/processed_v2/partitions.jsonl').read_text().splitlines()]
+    source = json.loads((root / 'project.json').read_text())['source_sha256']
+    exposed = json.loads((root / 'private/development_exposure.json').read_text())['text_original']
+    validate_partitions(canonical, root / 'private/processed_v2', source, exposed)
+    validate_tts_rows(rows, canonical, source)
     eligible = [row for row in rows if row['tts_partition'] == 'train']
     voices = sorted({row['voice_id'] for row in eligible})
     if not voices:
@@ -28,7 +35,7 @@ def main(root):
     write_json(root / 'tts_status.json', {'phase': 'loading_pinned_tts_base', 'training_complete': False})
     torch.manual_seed(42)
     model, processor = load_tts(config, training_characters(rows))
-    output = root / 'private/tts_pilot_adapter_v2'
+    output = root / 'private/tts_pilot_adapter_v3'
     if output.exists():
         raise ValueError('Existing diagnostic adapter preserved; choose a fresh run')
     voice_index = {voice: index for index, voice in enumerate(voices)}
@@ -82,7 +89,7 @@ def main(root):
                                'record_ids': [row['id'] for row in selected]})
     checkpoint = save_tts_checkpoint(model, processor, speaker_vectors, optimizer,
         TrainingState(optimizer_updates=len(losses), examples_seen=len(losses) * len(features)),
-        identity, root / 'private/tts_pilot_checkpoints_v2')
+        identity, root / 'private/tts_pilot_checkpoints_v3')
     model.train()
     optimizer.zero_grad(set_to_none=True)
     expected_loss = model(**collate_tts(processor, features, speaker_vectors, model.config.reduction_factor)).loss

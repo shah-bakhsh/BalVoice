@@ -14,12 +14,15 @@ class TTSConfig:
     vocoder_revision: str = 'bb6f429406e86a9992357a972c0698b22043307d'
     max_text_characters: int = 300
     cpu_threads: int = 4
+    tokenizer_policy: str = 'explicit-space-v2'
 
     def __post_init__(self):
         if not all(re.fullmatch('[a-f0-9]{40}', value) for value in [self.revision, self.vocoder_revision]):
             raise ValueError('Fixed full TTS/vocoder revisions are required')
         if not 1 <= self.max_text_characters <= 600 or not 1 <= self.cpu_threads <= 8:
             raise ValueError('Invalid TTS generation/thread bounds')
+        if self.tokenizer_policy != 'explicit-space-v2':
+            raise ValueError('Unsupported TTS tokenizer policy')
 
 
 def training_characters(rows):
@@ -27,9 +30,20 @@ def training_characters(rows):
                    for char in normalize_text(row['text_original']) if not char.isspace()})
 
 
+def extend_tts_tokenizer(tokenizer, characters):
+    from tokenizers import AddedToken
+    # SentencePiece drops a whitespace-only fragment between added Arabic-letter
+    # tokens. Preserve a literal space as an input token, independent of SP.
+    wanted = [' '] + sorted(set(characters) - {' '})
+    tokenizer.add_tokens([AddedToken(char, normalized=False, lstrip=False, rstrip=False)
+                          for char in wanted if char not in tokenizer.get_added_vocab()
+                          and (char == ' ' or char not in tokenizer.get_vocab())])
+    if ' ' not in tokenizer.get_added_vocab():
+        raise ValueError('TTS tokenizer failed to preserve explicit word boundaries')
+
+
 def load_tts(config, characters=(), adapter=None, trainable=False):
     import torch
-    from tokenizers import AddedToken
     from transformers import SpeechT5ForTextToSpeech, SpeechT5Processor
     torch.set_num_threads(config.cpu_threads)
     processor = SpeechT5Processor.from_pretrained(str(adapter) if adapter else config.base_model,
@@ -40,8 +54,9 @@ def load_tts(config, characters=(), adapter=None, trainable=False):
     model = SpeechT5ForTextToSpeech.from_pretrained(config.base_model, revision=config.revision,
                 trust_remote_code=False, use_safetensors=False, weights_only=True, dtype=torch.float32)
     if not adapter:
-        missing = [char for char in characters if char not in processor.tokenizer.get_vocab()]
-        processor.tokenizer.add_tokens([AddedToken(char, normalized=False) for char in missing])
+        extend_tts_tokenizer(processor.tokenizer, characters)
+    elif ' ' not in processor.tokenizer.get_added_vocab():
+        raise ValueError('Legacy TTS tokenizer loses word boundaries; retraining is required')
     if len(processor.tokenizer) != model.get_input_embeddings().num_embeddings:
         model.resize_token_embeddings(len(processor.tokenizer), mean_resizing=False)
     model.config.use_cache = False

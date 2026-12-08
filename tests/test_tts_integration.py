@@ -77,3 +77,45 @@ def test_real_tts_features_are_cached_without_reencoding_or_silent_unknown_train
     assert 'decoder_attention_mask' not in batch
     with pytest.raises(ValueError, match='unknown'):
         TTSExamples([dict(row, text_original='你')], tmp_path, processor, 'pinned-test', ['voice_01'], tmp_path / 'other')
+    with pytest.raises(ValueError, match='token-sequence'):
+        TTSExamples([row, dict(row, id='repeat', tts_partition='test')], tmp_path, processor,
+                    'pinned-test', ['voice_01'], tmp_path / 'collision')
+    from transformers import SpeechT5FeatureExtractor
+    policy = processor.feature_extractor.to_dict()
+    policy['fmin'] = 120
+    changed_processor = SpeechT5Processor(feature_extractor=SpeechT5FeatureExtractor(**policy), tokenizer=processor.tokenizer)
+    changed = TTSExamples([row], tmp_path, changed_processor, 'pinned-test', ['voice_01'], tmp_path / 'cache')
+    assert changed.recipe_sha256 != dataset.recipe_sha256
+    assert not np.array_equal(changed.get('example')['labels'], first['labels'])
+    assert len(list((tmp_path / 'cache').glob('*.npy'))) == 2
+
+
+@pytest.mark.skipif(os.environ.get('BALVOICE_REAL_MODEL_TEST') != '1', reason='Torch tests run on server')
+def test_arabic_word_boundaries_survive_input_encoding_and_processor_reload(tmp_path):
+    from transformers import SpeechT5Processor
+    from balvoice.tts.model import extend_tts_tokenizer
+    processor = SpeechT5Processor.from_pretrained('microsoft/speecht5_tts',
+                      revision='30fcde30f19b87502b8435427b5f5068e401d5f6', trust_remote_code=False)
+    extend_tts_tokenizer(processor.tokenizer, sorted(set('بلوچی ءَ زبان')))
+    pairs = [('بلوچی زبان', 'بلوچیزبان'), ('بلوچی ءَ زبان', 'بلوچیءَزبان')]
+    processor.save_pretrained(tmp_path)
+    reloaded = SpeechT5Processor.from_pretrained(tmp_path)
+    for first, second in pairs:
+        spaced = processor.tokenizer(first).input_ids
+        compact = processor.tokenizer(second).input_ids
+        assert spaced != compact
+        assert reloaded.tokenizer(first).input_ids == spaced
+        assert reloaded.tokenizer(second).input_ids == compact
+        assert reloaded.tokenizer.decode(spaced, skip_special_tokens=True) == first
+
+
+@pytest.mark.skipif(os.environ.get('BALVOICE_REAL_MODEL_TEST') != '1', reason='Torch tests run on server')
+def test_invalid_tts_mode_is_rejected_before_status_file_writes(tmp_path):
+    from pathlib import Path
+    import subprocess
+    import sys
+    script = Path(__file__).parents[1] / 'training/train_tts.py'
+    result = subprocess.run([sys.executable, str(script), str(tmp_path / 'owned'), '../../../tts_bad_mode_probe'],
+                            capture_output=True, text=True, timeout=20)
+    assert result.returncode == 2 and 'invalid choice' in result.stderr
+    assert not (tmp_path / 'owned').exists()

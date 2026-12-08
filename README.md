@@ -2,7 +2,7 @@
 
 Balochi speech research tools and model adaptation, with Arabic-first ASR and explicit evidence for each released capability. This project preserves the original recordings and separates training, validation and final test data using connected speaker/audio groups and transcript leakage exclusions.
 
-**Work in progress. No final BalVoice model is released yet.** Full Whisper-small adaptation was launched on11,397recordings after data checks, a tiny/small baseline comparison, and real checkpoint tests. TwoCPUepochs are projected roughly42hours. Current progress retrieval is blocked by the local connection to Jupyter; completion is unverified. A separate Whisper-tiny diagnostic passed16optimizerupdates and adapter reload. See [PROGRESS.md](PROGRESS.md).
+**Work in progress. No final BalVoice model is released yet.** Full Whisper-small adaptation is running on 11,397 training recordings and has entered its second epoch. The Linux server connection is restored. Full multi-voice synthesis training is running on 8,891 training pairs, with single-voice continuation queued afterward. Both voice workflows passed real training, checkpoint, reload and synthesis diagnostics. Jobs currently use CPU because fresh CUDA allocation still fails. See [PROGRESS.md](PROGRESS.md) for measured status and limitations, and [training operations](docs/TRAINING.md) for monitoring.
 
 ## Data
 
@@ -30,7 +30,8 @@ Training dependencies are optional: `pip install -e '.[training]'`. Do not repla
 ## Scope and current limits
 
 - Original Whisper adaptation is attributed to its exact upstream revision; a stock model is never relabeled as trained BalVoice.
-- Larger ASR, TTS, learnedG2P, conversation and Studio releases remain pending their own training, data and evaluation checks.
+- BalTTS uses 11,135 eligible pairs from two provided voice groups: 8,891 training, 1,106 validation and 1,138 test. These are known-voice, unseen-prompt partitions; speaker identity and consistency are unverified. ASR holdouts are excluded.
+- Larger ASR, learned G2P, conversation and Studio releases remain pending their own compute, data and evaluation checks. No pronunciation labels or validated conversational generator were supplied.
 - Whisper has no Balochi language token. Valid upstream conditioning is selected on validation data; it does not certify the recognized language.
 - No native-reviewed benchmark, MOS, perfect accuracy, direct Latin speech training or general conversational ability is claimed.
 

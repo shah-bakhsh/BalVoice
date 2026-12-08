@@ -1,7 +1,29 @@
 from collections import Counter
 import hashlib
+import math
 
-from balvoice.text.normalize import normalize_text
+from balvoice.text.normalize import inspect_script, normalize_text
+
+
+def tts_exclusion_reason(row):
+    if row['partition'] != 'train':
+        return 'asr_holdout'
+    if row['speaker_group_type'] == 'source_aggregate_candidate':
+        return 'aggregate_not_individual_voice'
+    if row['tts_consent_status'] != 'user_attested':
+        return 'synthesis_permission_not_established'
+    if not row['audio_verified']:
+        return 'unverified_audio'
+    if row['script'] != 'arabic' or inspect_script(row['text_original'])['script'] != 'arabic':
+        return 'outside_current_arabic_tts_profile'
+    quality = row['quality']
+    values = [row['duration_seconds'], quality['rms'], quality['clipping_fraction'], quality['silence_fraction']]
+    if (not all(math.isfinite(value) for value in values) or not 1 <= row['duration_seconds'] <= 15
+            or not 2 <= len(normalize_text(row['text_original'])) <= 300 or quality['quality_flags']
+            or not .008 <= quality['rms'] <= .5 or quality['clipping_fraction'] > .005
+            or quality['silence_fraction'] > .6):
+        return 'tts_quality_or_length_screen'
+    return None
 
 
 def build_tts_partitions(rows, source_sha256, min_per_voice=100, max_voices=2, seed=42):
@@ -12,26 +34,9 @@ def build_tts_partitions(rows, source_sha256, min_per_voice=100, max_voices=2, s
         row = dict(source_row)
         if row['source_archive_sha256'] != source_sha256:
             raise ValueError('TTS source differs from scoped permission source')
-        reason = None
-        if row['partition'] != 'train':
-            reason = 'asr_holdout'
-        elif row['speaker_group_type'] == 'source_aggregate_candidate':
-            reason = 'aggregate_not_individual_voice'
-        elif row['tts_consent_status'] != 'user_attested':
-            reason = 'synthesis_permission_not_established'
-        elif not row['audio_verified']:
-            reason = 'unverified_audio'
-        elif row['script'] != 'arabic':
-            reason = 'outside_current_arabic_tts_profile'
-        else:
-            quality = row['quality']
-            text = normalize_text(row['text_original'])
-            if (not 1 <= row['duration_seconds'] <= 15 or not 2 <= len(text) <= 300
-                    or quality['quality_flags'] or not .008 <= quality['rms'] <= .5
-                    or quality['clipping_fraction'] > .005 or quality['silence_fraction'] > .6):
-                reason = 'tts_quality_or_length_screen'
-            else:
-                row['text_normalized'] = text
+        reason = tts_exclusion_reason(row)
+        if reason is None:
+            row['text_normalized'] = normalize_text(row['text_original'])
         if reason:
             excluded.append({'id': row['id'], 'reason': reason})
         else:

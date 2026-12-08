@@ -1,12 +1,13 @@
 """Resumable, consent-scoped SpeechT5 adaptation and actual held-out checks."""
 from collections import Counter
+import argparse
 from dataclasses import asdict, replace
 import gc
 import importlib.metadata
 import json
 import math
+import platform
 from pathlib import Path
-import sys
 import time
 import wave
 
@@ -24,7 +25,7 @@ from balvoice.evaluation.asr import score_asr
 from balvoice.text.normalize import normalize_text
 from balvoice.tts.features import TTSExamples
 from balvoice.tts.model import TTSConfig, add_tts_lora, load_tts, training_characters
-from balvoice.tts.preflight import validate_tts_rows
+from balvoice.tts.preflight import synthesis_path, validate_tts_rows, validate_warmstart_parent
 from balvoice.tts.state import discover_tts_checkpoints, restore_tts_optimizer, save_tts_checkpoint
 
 
@@ -33,6 +34,8 @@ def read_rows(path):
 
 
 def status(root, mode, value):
+    if mode not in {'multi', 'single'}:
+        raise ValueError('Unknown synthesis mode')
     write_json(root / f'tts_{mode}_status.json', dict(value, mode=mode))
     write_json(root / 'tts_status.json', dict(value, mode=mode))
 
@@ -92,7 +95,7 @@ def synthesize_checks(model, processor, vectors, voices, rows, processed, run, c
         maximum_steps = int(inputs.input_ids.shape[1] * ratio / model.config.reduction_factor)
         expected_maximum_samples = maximum_steps * model.config.reduction_factor * 256
         capped = len(audio) >= expected_maximum_samples
-        file = target / (row['id'] + '.wav')
+        file = synthesis_path(target, row['id'])
         with wave.open(str(file), 'wb') as handle:
             handle.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
             handle.writeframes(np.clip(np.rint(audio * 32768), -32768, 32767).astype('<i2').tobytes())
@@ -130,9 +133,11 @@ def main(root, mode='multi', initialization=None):
         raise ValueError('Expected multi or single synthesis profile')
     run = root / f'private/tts_{mode}_v1'
     run.mkdir(parents=True, exist_ok=True, mode=0o700)
+    config = TTSConfig()
     status(root, mode, {'phase': 'validating_inputs', 'training_complete': False})
     proof = json.loads((root / 'tts_probe_report.json').read_text())
-    if not proof.get('adapter_reload_pass') or not proof.get('optimizer_rng_and_voice_resume_pass'):
+    if (not proof.get('adapter_reload_pass') or not proof.get('optimizer_rng_and_voice_resume_pass')
+            or proof.get('config') != asdict(config)):
         raise ValueError('Real TTS update/reload/optimizer/voice-vector diagnostic must pass first')
     expected = json.loads((root / 'project.json').read_text())['source_sha256']
     purpose = json.loads((root / 'project.json').read_text()).get('purpose', 'full_dataset')
@@ -143,6 +148,7 @@ def main(root, mode='multi', initialization=None):
     manifest = root / 'private/tts_data_v1/partitions.jsonl'
     rows = read_rows(manifest)
     voices = sorted({row['voice_id'] for row in rows})
+    all_voice_ids = list(voices)
     if mode == 'single':
         voices = voices[:1]
         rows = [row for row in rows if row['voice_id'] in voices]
@@ -155,17 +161,31 @@ def main(root, mode='multi', initialization=None):
     init_meta = None
     init_voices = None
     if initialization:
+        if mode != 'single':
+            raise ValueError('A warm-start is permitted only for the declared single-voice continuation')
         initialization = Path(initialization).resolve()
         if not initialization.is_relative_to(root / 'private'):
             raise ValueError('Warm-start checkpoint is outside this experiment')
         parent_config = json.loads((initialization.parent.parent / 'run_config.json').read_text())
-        verify_snapshot(initialization, config_digest(parent_config))
+        parent_identity = config_digest(parent_config)
+        validate_warmstart_parent(parent_config, source=expected,
+            asr_manifest=digest_file(processed / 'partitions.jsonl'), tts_manifest=digest_file(manifest),
+            tts_config=asdict(config), all_voice_ids=all_voice_ids, purpose=purpose)
+        verify_snapshot(initialization, parent_identity)
+        _, selected_parent = discover_tts_checkpoints(initialization.parent, parent_identity)
+        parent_evaluation = json.loads((initialization.parent.parent / 'evaluation.json').read_text())
+        if (selected_parent is None or selected_parent.resolve() != initialization
+                or not parent_evaluation.get('training_complete') or not parent_evaluation.get('adapter_clean_reload_pass')
+                or parent_evaluation.get('best_checkpoint') != initialization.name):
+            raise ValueError('The warm-start must be the completed parent model\'s validation-selected checkpoint')
         init_meta = {'relative_checkpoint': str(initialization.relative_to(root)),
                      'snapshot_sha256': digest_file(initialization / 'snapshot.json')}
         init_voices = parent_config['voice_ids']
-    config = TTSConfig()
     initial_file = run / 'initial_conditions.safetensors'
     package = Path(__file__).resolve().parents[1]
+    dependencies = [package / path for path in ['src/balvoice/text/normalize.py', 'src/balvoice/audio/decode.py',
+        'src/balvoice/audio/quality.py', 'src/balvoice/asr/state.py', 'src/balvoice/asr/model.py',
+        'src/balvoice/datasets/intake.py', 'src/balvoice/datasets/preflight.py', 'src/balvoice/evaluation/asr.py']]
     parameters = {'tts': asdict(config), 'mode': mode, 'purpose': purpose,
                   'source_archive_sha256': expected, 'tts_manifest_sha256': digest_file(manifest),
                   'asr_manifest_sha256': digest_file(processed / 'partitions.jsonl'), 'voice_ids': voices,
@@ -175,10 +195,12 @@ def main(root, mode='multi', initialization=None):
                   'validate_every': 100, 'checkpoint_every': 50, 'validation_subset_max': 64,
                   'early_stopping_patience': 5,
                   'initial_conditions_sha256': digest_file(initial_file) if initial_file.exists() else None,
+                  'feature_recipe_sha256': old_config.get('feature_recipe_sha256') if old_config else None,
+                  'python_version': platform.python_version(),
                   'code_sha256': {str(path.relative_to(package)): digest_file(path)
-                      for path in [Path(__file__), *sorted((package / 'src/balvoice/tts').glob('*.py'))]},
+                      for path in [Path(__file__), *sorted((package / 'src/balvoice/tts').glob('*.py')), *dependencies]},
                   'runtime_versions': {name: importlib.metadata.version(name)
-                      for name in ['torch', 'transformers', 'peft', 'sentencepiece', 'numpy']}}
+                      for name in ['torch', 'transformers', 'peft', 'sentencepiece', 'tokenizers', 'numpy', 'scipy']}}
     identity = config_digest(parameters)
     if old_config and old_config != parameters:
         raise ValueError('TTS run configuration/input/code changed; preserve it and choose a new run')
@@ -200,13 +222,16 @@ def main(root, mode='multi', initialization=None):
             raise ValueError('Initial baseline conditions are missing from resumed experiment')
         save_file({'text_embedding': model.get_input_embeddings().weight.detach().clone(),
                    'speaker_vectors': vectors.detach().clone()}, initial_file)
+    dataset = TTSExamples(rows, processed, processor, config.revision, voices, root / 'private/tts_mel_cache_v1')
     parameters['initial_conditions_sha256'] = digest_file(initial_file)
+    parameters['feature_recipe_sha256'] = dataset.recipe_sha256
+    if old_config and old_config != parameters:
+        raise ValueError('Effective synthesis feature recipe changed after model loading')
     identity = config_digest(parameters)
     write_json(run / 'run_config.json', parameters)
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad] + [vectors],
                                   lr=parameters['learning_rate'], weight_decay=.01)
     state = restore_tts_optimizer(optimizer, vectors, resume, identity) if resume else TrainingState()
-    dataset = TTSExamples(rows, processed, processor, config.revision, voices, root / 'private/tts_mel_cache_v1')
     training = [row for row in rows if row['tts_partition'] == 'train']
     validation = sorted((row for row in rows if row['tts_partition'] == 'validation'), key=lambda row: row['id'])
     test = sorted((row for row in rows if row['tts_partition'] == 'test'), key=lambda row: row['id'])
@@ -304,10 +329,14 @@ def main(root, mode='multi', initialization=None):
 
 
 if __name__ == '__main__':
-    root = Path(sys.argv[1])
-    mode = sys.argv[2] if len(sys.argv) > 2 else 'multi'
+    parser = argparse.ArgumentParser()
+    parser.add_argument('root', type=Path)
+    parser.add_argument('mode', nargs='?', choices=['multi', 'single'], default='multi')
+    parser.add_argument('initialization', nargs='?', type=Path)
+    args = parser.parse_args()
+    root, mode = args.root, args.mode
     try:
-        main(root, mode, sys.argv[3] if len(sys.argv) > 3 else None)
+        main(root, mode, args.initialization)
     except Exception as exc:
         status(root, mode, {'phase': 'failed', 'error_type': type(exc).__name__, 'error': str(exc)[:700]})
         raise

@@ -1,11 +1,14 @@
 """Validated paired targets with reusable, integrity-checked mel caches."""
 import hashlib
 import json
+import importlib.metadata
+import platform
 from pathlib import Path
 
 import numpy as np
 
 from balvoice.audio.decode import decode_audio
+from balvoice.asr.state import config_digest
 from balvoice.datasets.intake import digest_file, write_json
 from balvoice.text.normalize import normalize_text
 from balvoice.tts.model import collate_tts
@@ -19,9 +22,18 @@ class TTSExamples:
         self.cache = Path(cache)
         self.cache.mkdir(parents=True, exist_ok=True)
         self.voice_indices = {voice: index for index, voice in enumerate(voice_ids)}
+        self.recipe_sha256 = config_digest({'base_revision': revision,
+            'extractor': processor.feature_extractor.to_dict(),
+            'code': {str(path.name): digest_file(path) for path in
+                [Path(__file__), Path(__file__).parents[1] / 'audio/decode.py',
+                 Path(__file__).parents[1] / 'text/normalize.py']},
+            'python': platform.python_version(),
+            'runtime': {name: importlib.metadata.version(name) for name in
+                ['numpy', 'scipy', 'transformers', 'torch', 'tokenizers', 'sentencepiece']}})
         self.rows = {}
         self.tokens = {}
         self.unknown_input_ids = []
+        token_partitions = {}
         for row in rows:
             if row['id'] in self.rows:
                 raise ValueError('Duplicate synthesis example ID')
@@ -32,12 +44,16 @@ class TTSExamples:
                 if row['tts_partition'] == 'train':
                     raise ValueError('TTS training text has unknown character tokens')
                 self.unknown_input_ids.append(row['id'])
+            key = tuple(tokens)
+            if key in token_partitions and token_partitions[key] != row['tts_partition']:
+                raise ValueError('Cross-partition TTS token-sequence overlap')
+            token_partitions[key] = row['tts_partition']
             self.rows[row['id']] = row
             self.tokens[row['id']] = tokens
 
     def get(self, identifier):
         row = self.rows[identifier]
-        key = hashlib.sha256((self.revision + row['canonical_file_sha256']).encode()).hexdigest()
+        key = hashlib.sha256((self.recipe_sha256 + row['canonical_file_sha256']).encode()).hexdigest()
         path = self.cache / (key + '.npy')
         receipt = self.cache / (key + '.json')
         if path.is_file() and receipt.is_file() and digest_file(path) == json.loads(receipt.read_text())['sha256']:
@@ -58,7 +74,7 @@ class TTSExamples:
             with temporary.open('wb') as handle:
                 np.save(handle, labels, allow_pickle=False)
             temporary.replace(path)
-            write_json(receipt, {'sha256': digest_file(path)})
+            write_json(receipt, {'sha256': digest_file(path), 'recipe_sha256': self.recipe_sha256})
         if labels.ndim != 2 or labels.shape[1] != 80 or not 2 <= len(labels) <= 1000 or not np.isfinite(labels).all():
             raise ValueError('TTS target spectrogram violates shape, duration or finite-value policy')
         return {'input_ids': self.tokens[identifier], 'labels': labels,

@@ -16,9 +16,9 @@
 | Component | Current status |
 |---|---|
 | BalSpeech intake/quality/splits | VERIFIED:13,459retained/15.2804h;13,225partitioned after234text exclusions |
-| BalASR-Small | FULL TRAINING LAUNCHED onWhisper-small; latest step blocked from monitoring |
+| BalASR-Small | RUNNING: Whisper-small, epoch 2 of 2; 1,450 updates at latest verified check |
 | BalASR-Medium/Large | BLOCKED for full training by unusable CUDA |
-| BalTTS / Multispeaker | LOCAL DATA/MODEL DIAGNOSTIC CODE PREPARED; user permission recorded; server TTS execution pending |
+| BalTTS / Multispeaker | RUNNING: full 8,891-pair multispeaker training; single-voice continuation queued |
 | BalG2P | NOT STARTED; pronunciation evidence needed |
 | BalSpeechBench |479-rowtestpartitionfrozen; no native-independent benchmark certification |
 | BalVoice conversation | BLOCKED: no validated generator/TTS chain |
@@ -71,3 +71,14 @@ Source transfer is privately staged under~/test/balvoice-20261207-run01 with0700
 - RealTTSregressiontests and a new12-update diagnostic passed adapter reload exactly(loss2.2872326374bothbefore/after), plus exact next-step optimizer/RNG/learned-voice-vector continuation. Diagnosticloss4.4856to2.4548on2shorttrainingexamples;mean0.665seconds/update. This is not held-out speech quality.
 - FullTTSdata preflight, targetmelcache, immutable checkpoint/voice/optimizer state, single/multivoice training modes and actual held-out synthesis/stock-ASRproxy checks are implemented.58server tests passed, including realmodel/feature/exporttests. A separate six-real-pair fullTTSworkflow completed2optimizerupdates, checkpoint selection/reload, held-out loss, finite bounded synthesis, baseline and natural/generatedASRproxy evaluation. It remainsprivate and explicitlynotfulltraining.
 - FullTTSrun is awaiting independent pre-launch code review. No final voice model or new HuggingFacepublication is claimed. UnpairedLatin text remains text-only; Latin speech is unvalidated.
+
+## 2026-12-08 — Review fixes verified; full voice queue running
+
+- Independent TTS review identified a real tokenizer problem: Arabic text with and without a word space produced identical IDs after character extension. The explicit-space-v2 tokenizer preserves word boundaries, and actual encode/decode/save/reload regressions pass. Old diagnostic artifacts are preserved privately and do not qualify as released models.
+- Shared canonical eligibility checks now bind every synthesis pair to its original ASR training record, source hash, script, quality, duration and user-attested permission. Voice-group mappings are bijective. Warm starts must come from the completed, validation-selected multispeaker checkpoint with matching source, split manifests, pinned base and voice mapping.
+- The effective feature recipe and training configuration bind preprocessing, normalization, evaluation dependencies, runtime versions and original initialization. Changed input/code/cache recipes fail rather than silently reusing incompatible state. Synthesis outputs require canonical IDs and contained paths; invalid CLI modes cannot write status files.
+- Fresh verification: 64 tests passed on the actual Linux server in 18.60 seconds, including real ASR and TTS gradients, safetensors, optimizer/RNG/voice continuation and feature/tokenizer checks. The only warning concerns the already broken CUDA driver. Local checks: 59 passed, 5 server-only tests skipped; Ruff F/E9 and Git whitespace checks pass.
+- The corrected 12-update real TTS probe passed exact reload loss 2.2991144657 and next-step optimizer/RNG/voice continuation. It is a mechanics diagnostic on two short references, not evidence of held-out speech quality. No native MOS or Latin speech validation is claimed.
+- A new six-real-pair complete workflow passed two multispeaker optimizer updates, final held-out checks, finite bounded audio generation and stock-ASR proxy evaluation. Its validation-selected checkpoint then passed a one-update single-voice continuation and clean reload. This is explicitly a small pipeline diagnostic, separate from full-data training.
+- Full queue started as server process 669310; multispeaker child 669311 completed real optimizer updates on the 8,891-row training partition. Its first immutable checkpoint contains a 10,528,096-byte adapter and passed every manifest/config/file hash check. No bound code changed since launch. Target: two multispeaker epochs, then one single-voice epoch from the selected completed parent; early stopping can shorten either run.
+- ASR remains running: latest contemporaneous check showed 1,452 updates, 11,613 examples seen and epoch index 1 of two planned epochs, approximately 51% of the example budget. Final full-holdout CER/WER remains pending. Voice jobs are detached from this laptop; no automatic publication is configured. Model releases still need completed evaluation, clean inference and artifact checks.
