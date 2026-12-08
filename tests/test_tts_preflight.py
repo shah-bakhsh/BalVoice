@@ -1,0 +1,44 @@
+import copy
+
+import pytest
+
+from balvoice.tts.preflight import validate_tts_rows
+
+
+def records():
+    asr, tts = [], []
+    for index, partition in enumerate(['train', 'validation', 'test']):
+        row = dict(id=str(index), partition='train', speaker_id='s0', source_archive_sha256='owned',
+                   tts_consent_status='user_attested', speaker_group_type='provided_label_unverified',
+                   audio_verified=True, audio_path=f'audio/{index}.wav', canonical_file_sha256=f'file-{index}',
+                   pcm_sha256=f'pcm-{index}', text_original=f'بلوچی {index}')
+        asr.append(row)
+        tts.append(dict(row, tts_partition=partition, voice_id='voice_01'))
+    asr.append(dict(asr[0], id='heldout', partition='test', audio_path='audio/heldout.wav'))
+    return asr, tts
+
+
+def test_tts_manifest_is_bound_to_original_training_audio_and_permission():
+    asr, tts = records()
+    assert validate_tts_rows(tts, asr, 'owned')['voices'] == 1
+    changed = copy.deepcopy(tts)
+    changed[1]['canonical_file_sha256'] = 'other-audio'
+    with pytest.raises(ValueError, match='canonical'):
+        validate_tts_rows(changed, asr, 'owned')
+    changed = copy.deepcopy(tts)
+    changed[1]['tts_consent_status'] = 'not_established'
+    with pytest.raises(ValueError, match='permission'):
+        validate_tts_rows(changed, asr, 'owned')
+
+
+def test_tts_holdout_prompts_do_not_leak_into_training_and_asr_holdouts_stay_out():
+    asr, tts = records()
+    changed = copy.deepcopy(tts)
+    asr[1]['text_original'] = asr[0]['text_original']
+    changed[1]['text_original'] = asr[0]['text_original']
+    with pytest.raises(ValueError, match='overlap'):
+        validate_tts_rows(changed, asr, 'owned')
+    asr, tts = records()
+    tts[1]['id'] = 'heldout'
+    with pytest.raises(ValueError, match='ASR'):
+        validate_tts_rows(tts, asr, 'owned')

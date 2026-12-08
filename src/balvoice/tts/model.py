@@ -58,11 +58,41 @@ def add_tts_lora(model, rank=16):
     names = [name for name, module in model.named_modules() if module is embedding]
     if len(names) != 1:
         raise ValueError('Could not identify the text embedding for export')
+    postnets = [name for name, _ in model.named_modules() if name == 'speech_decoder_postnet']
+    if len(postnets) != 1:
+        raise ValueError('Could not identify the acoustic postnet for export')
     config = LoraConfig(r=rank, lora_alpha=rank * 2, lora_dropout=.05,
-                        target_modules=['q_proj', 'v_proj'], modules_to_save=names,
+                        target_modules=['q_proj', 'v_proj'], modules_to_save=names + postnets,
                         bias='none', base_model_name_or_path=model.config.name_or_path)
     model.add_adapter(config, adapter_name='balvoice_tts')
     return model
+
+
+def save_tts_adapter(model, output, adapter_name='balvoice_tts'):
+    """Export canonical PEFT tensors, including new letters and postnet buffers.
+
+    SpeechT5 exposes an embedding alias through get_input_embeddings(). Automatic
+    embedding discovery adds that alias and the frozen original copy to the
+    modules_to_save tensor, breaking native safetensors saving. The configured
+    modules_to_save already contain every trained embedding/postnet value.
+    """
+    import copy
+    from peft import get_peft_model_state_dict
+    from safetensors.torch import save_file
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    state = get_peft_model_state_dict(model, adapter_name=adapter_name, save_embedding_layers=False)
+    if not state or not any('embed_tokens' in name for name in state) or not any('speech_decoder_postnet' in name for name in state):
+        raise ValueError('TTS export is missing trained text/acoustic modules')
+    # Match the native Transformers adapter format. Clones remove shared storage
+    # aliases without dropping any canonical tensor names or using pickle.
+    tensors = {'base_model.model.' + name: value.detach().cpu().contiguous().clone()
+               for name, value in state.items()}
+    save_file(tensors, output / 'adapter_model.safetensors', metadata={'format': 'pt'})
+    config = copy.deepcopy(model.peft_config[adapter_name])
+    config.inference_mode = True
+    config.revision = getattr(model.config, '_commit_hash', None)
+    config.save_pretrained(output)
 
 
 def collate_tts(processor, features, speaker_vectors, reduction_factor=2):

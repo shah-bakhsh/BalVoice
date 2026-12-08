@@ -1,0 +1,23 @@
+{
+  "source_archive_sha256": "00d9a4ee337f2300b4e2775276c2455bb5eb96b8bf7af065eb4fa1b4079e1915",
+  "records": 11135,
+  "voices": 2,
+  "partitions": {
+    "train": 8891,
+    "test": 1138,
+    "validation": 1106
+  },
+  "hours": 12.172094444444445,
+  "excluded_by_reason": {
+    "asr_holdout": 1828,
+    "tts_quality_or_length_screen": 217,
+    "outside_current_arabic_tts_profile": 45
+  },
+  "speaker_person_identity_verified": false,
+  "speaker_consistency_human_checked": false,
+  "native_reviewed_records": 0,
+  "alignment_human_verified": false,
+  "synthesis_permission": "user_attested_for_supplied_source",
+  "latin_speech_validated": false,
+  "protocol": "Known provider voice-group, unseen normalized prompt; all ASR validation/test excluded. Not unseen-speaker TTS evaluation."
+}
