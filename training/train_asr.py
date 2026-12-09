@@ -10,6 +10,7 @@ import time
 import torch
 
 from balvoice.asr.data import SpeechExamples
+from balvoice.asr.provenance import current_feature_recipe, runtime_versions, training_code_hashes
 from balvoice.asr.model import ASRConfig, add_lora, load_asr, transcribe
 from balvoice.asr.state import TrainingState, config_digest, discover_checkpoints, epoch_order, restore_optimizer, save_checkpoint, verify_snapshot
 from balvoice.audio.decode import decode_audio
@@ -105,6 +106,8 @@ def main(root, tier='tiny'):
                    'partition_manifest_sha256': digest_file(manifest), 'comparison_sha256': digest_file(comparison)})
     if (run / 'conditioning.json').exists():
         config = replace(config, language=json.loads((run / 'conditioning.json').read_text())['language'])
+    from transformers import WhisperFeatureExtractor
+    extractor = WhisperFeatureExtractor.from_pretrained(config.base_model, revision=config.revision, trust_remote_code=False)
     parameters = {'asr': asdict(config), 'partition_manifest_sha256': digest_file(manifest),
                   'epochs': 2, 'effective_batch_size': 8, 'micro_batch_size': 2,
                   'learning_rate': .0002, 'lora_rank': 16, 'seed': 42,
@@ -113,8 +116,10 @@ def main(root, tier='tiny'):
                   'final_test_policy': 'all frozen test rows; no silent failures/exclusions',
                   'selection_metric': 'token-weighted loss on deterministic 64-row validation subset',
                   'conditioning_sha256': digest_file(run / 'conditioning.json') if (run / 'conditioning.json').exists() else None,
-                  'implementation_sha256': {str(path.relative_to(Path(__file__).parents[1])): digest_file(path)
-                      for path in [Path(__file__), *sorted((Path(__file__).parents[1] / 'src/balvoice/asr').glob('*.py'))]}}
+                  'feature_cache_policy': 'asr-feature-v2',
+                  'feature_recipe_sha256': current_feature_recipe(extractor, config.revision),
+                  'runtime_versions': runtime_versions(),
+                  'implementation_sha256': training_code_hashes(Path(__file__).parents[1])}
     identity = config_digest(parameters)
     checkpoints = run / 'checkpoints'
     if (run / 'run_config.json').exists() and json.loads((run / 'run_config.json').read_text()) != parameters:

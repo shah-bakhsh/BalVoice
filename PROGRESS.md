@@ -16,14 +16,14 @@
 | Component | Current status |
 |---|---|
 | BalSpeech intake/quality/splits | VERIFIED:13,459retained/15.2804h;13,225partitioned after234text exclusions |
-| BalASR-Small | RUNNING: Whisper-small, epoch 2 of 2; 1,450 updates at latest verified check |
+| BalASR-Small | TRAINED / EVALUATED: 2,000 updates, validation early stopping; test CER 25.05%, WER 61.65% |
 | BalASR-Medium/Large | BLOCKED for full training by unusable CUDA |
-| BalTTS / Multispeaker | RUNNING: full 8,891-pair multispeaker training; single-voice continuation queued |
+| BalTTS / Multispeaker | TRAINED / EVALUATED: 2,224 multi + 641 single updates; intelligibility checks failed; private research only |
 | BalG2P | NOT STARTED; pronunciation evidence needed |
 | BalSpeechBench |479-rowtestpartitionfrozen; no native-independent benchmark certification |
 | BalVoice conversation | BLOCKED: no validated generator/TTS chain |
 | API / Studio | NOT STARTED |
-| New publication | NOT STARTED |
+| New publication | Export and clean-inference checks in progress; private staging before per-component release |
 
 
 ## Intake implemented and tested
@@ -82,3 +82,12 @@ Source transfer is privately staged under~/test/balvoice-20261207-run01 with0700
 - A new six-real-pair complete workflow passed two multispeaker optimizer updates, final held-out checks, finite bounded audio generation and stock-ASR proxy evaluation. Its validation-selected checkpoint then passed a one-update single-voice continuation and clean reload. This is explicitly a small pipeline diagnostic, separate from full-data training.
 - Full queue started as server process 669310; multispeaker child 669311 completed real optimizer updates on the 8,891-row training partition. Its first immutable checkpoint contains a 10,528,096-byte adapter and passed every manifest/config/file hash check. No bound code changed since launch. Target: two multispeaker epochs, then one single-voice epoch from the selected completed parent; early stopping can shorten either run.
 - ASR remains running: latest contemporaneous check showed 1,452 updates, 11,613 examples seen and epoch index 1 of two planned epochs, approximately 51% of the example budget. Final full-holdout CER/WER remains pending. Voice jobs are detached from this laptop; no automatic publication is configured. Model releases still need completed evaluation, clean inference and artifact checks.
+
+## 2026-12-09 — Training completed; scoped model release
+
+- ASR completed its predefined validation early-stopping schedule after 2,000 optimizer updates / 15,997 examples seen. The best validation checkpoint is step 1,200; it was selected without test-score tuning. Full 479-record test: CER 0.250502, WER 0.616539 versus fixed-base CER 0.485445, WER 0.958270. Both capped predictions remain scored. All 1,349 validation records were also evaluated. This is useful experimental improvement, not accurate-enough-for-all-use recognition.
+- Multispeaker TTS completed two epochs / 2,224 updates on 8,891 training pairs; best step 2,100. Single-voice continuation completed one epoch / 641 updates on 5,121 pairs. Full test mel losses are 0.668282 (1,138 pairs) and 0.730989 (693 pairs). The generated-speech ASR proxies are poor: multi CER 1.796848, single CER 5.094737; 3 of 16 multi generations reached the length cap. These limited proxies do not establish native quality, but they do prevent a claimed usable public voice release. Both TTS artifacts remain private research.
+- Ruling: publish the evaluated ASR adapter as experimental after clean-download inference; stage the completed TTS checkpoints privately with the failed-quality results prominently stated. This follows the user's mandatory public quality gate. API/Studio, larger models, G2P and validated Latin speech remain outside this scoped release.
+- The independent final core review found no critical issue or private transcript/identity exposure. Its important finding concerns future ASR resumes: the old identity/cache did not bind all shared preprocessing and runtime dependencies. Added test-first regression checks, full shared-code/runtime fingerprints, and an explicit extractor recipe/cache policy for future runs. Historical completed configurations, checkpoints, metrics and weights remain unchanged; no retroactive fingerprint is claimed. Original training source is preserved in commit e532276.
+- Strict export tests exclude original audio, optimizer/state files and unexpected paths. Each selected exported adapter was loaded by the bundled standalone example; ASR reproduced three original held-out predictions exactly, and both private TTS adapters generated bounded finite waveforms. Tensor checks found finite weights and nonzero trained LoRA updates. These mechanics checks do not certify TTS intelligibility.
+- An export attempt correctly rejected an imported Python bytecode cache. That failed directory was preserved; the successful export used PYTHONDONTWRITEBYTECODE=1 and a fresh versioned directory. Raw source data and generated verification audio stay private on the server.

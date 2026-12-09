@@ -2,17 +2,17 @@
 
 The authorized experiment is `/home/mukhtar/test/balvoice-20261207-run01` on the existing Linux server. Its private data and checkpoints remain outside the Git checkout. The experiment marker and configuration hashes bind the original archive, partitions, pinned models and code.
 
-As of 2026-12-08, three jobs are planned:
+All three training runs completed by 2026-12-09:
 
 | Job | Inputs | Execution |
 |---|---|---|
-| BalASR-Small | 11,397 training recordings; pinned OpenAI Whisper-small with original LoRA | Running, two target epochs |
-| BalTTS-Multispeaker | 8,891 training pairs; two provided voice groups; pinned Microsoft SpeechT5 | Running, two target epochs |
-| BalTTS single voice | First provided pseudonymous voice group; validation-selected completed multispeaker initialization | Queued, one target epoch |
+| BalASR-Small | 11,397 training recordings; pinned OpenAI Whisper-small with original LoRA | Completed at 2,000 updates by validation early stopping; best step 1,200 |
+| BalTTS-Multispeaker | 8,891 training pairs; two provided voice groups; pinned Microsoft SpeechT5 | Completed two epochs, 2,224 updates; best step 2,100 |
+| BalTTS single voice | 5,121 training pairs; first pseudonymous voice group; selected completed multispeaker initialization | Completed one epoch, 641 updates; best step 641 |
 
 Voice partitions hold out prompts within known voice groups. They exclude ASR validation/test recordings. Person identity and voice consistency are unverified. The raw corpus's task label remains ASR; permission for synthetic-voice training/publication was separately attested by the user.
 
-Both active jobs use four CPU threads and reduced process priority. CUDA allocation currently fails. Larger ASR runs are blocked by the GPU gate and the requirement to evaluate Small first. G2P lacks verified pronunciation pairs; conversational and Latin speech capabilities remain unavailable.
+The jobs used four CPU threads each and reduced process priority. CUDA allocation currently fails. Larger ASR runs remain blocked by the GPU gate. G2P lacks verified pronunciation pairs; conversational and Latin speech capabilities remain unavailable. TTS intelligibility checks failed, so its completed checkpoints are private research artifacts.
 
 ## Monitor without restarting
 

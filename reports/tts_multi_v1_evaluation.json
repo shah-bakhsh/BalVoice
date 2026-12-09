@@ -1,0 +1,153 @@
+{
+  "architecture": "Pinned SpeechT5 with original Balochi character/attention/postnet adaptation and learned voice vectors",
+  "tts": {
+    "base_model": "microsoft/speecht5_tts",
+    "revision": "30fcde30f19b87502b8435427b5f5068e401d5f6",
+    "vocoder_model": "microsoft/speecht5_hifigan",
+    "vocoder_revision": "bb6f429406e86a9992357a972c0698b22043307d",
+    "max_text_characters": 300,
+    "cpu_threads": 4,
+    "tokenizer_policy": "explicit-space-v2"
+  },
+  "mode": "multi",
+  "purpose": "full_dataset",
+  "source_archive_sha256": "00d9a4ee337f2300b4e2775276c2455bb5eb96b8bf7af065eb4fa1b4079e1915",
+  "optimizer_updates": 2224,
+  "examples_seen": 17782,
+  "epochs_completed": 2.0,
+  "early_stopped": false,
+  "training_records": 8891,
+  "validation_records": 1106,
+  "test_records": 1138,
+  "voice_ids": [
+    "voice_01",
+    "voice_02"
+  ],
+  "training_hours": 9.736634722222222,
+  "training_records_per_voice": {
+    "voice_02": 3770,
+    "voice_01": 5121
+  },
+  "best_checkpoint": "step_0002100",
+  "test": {
+    "frame_weighted_loss": 0.6682823676429903,
+    "records": 1138,
+    "frames": 280362,
+    "dropout_seed_policy": "fixed per evaluation batch; training RNG restored",
+    "coverage": 1.0
+  },
+  "validation": {
+    "frame_weighted_loss": 0.6678175677953394,
+    "records": 1106,
+    "frames": 268243,
+    "dropout_seed_policy": "fixed per evaluation batch; training RNG restored",
+    "coverage": 1.0
+  },
+  "baseline_test": {
+    "frame_weighted_loss": 5.027625075553748,
+    "records": 1138,
+    "frames": 280362,
+    "dropout_seed_policy": "fixed per evaluation batch; training RNG restored",
+    "coverage": 1.0
+  },
+  "baseline_kind": "unadapted SpeechT5 with identical new-character embeddings and initial voice vectors",
+  "synthesis_checks": {
+    "records": 16,
+    "valid_waveforms": 16,
+    "generation_capped": 3,
+    "unknown_input_records": 0,
+    "asr_proxy_base": {
+      "base_model": "openai/whisper-small",
+      "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "language": "ur",
+      "device": "cpu",
+      "max_new_tokens": 440,
+      "cpu_threads": 4
+    },
+    "generated_asr_proxy": {
+      "wer": 1.8650793650793651,
+      "cer": 1.796847635726795,
+      "reference_words": 126,
+      "reference_characters": 571,
+      "word_edits": {
+        "substitutions": 36,
+        "deletions": 90,
+        "insertions": 109
+      },
+      "character_edits": {
+        "substitutions": 81,
+        "deletions": 401,
+        "insertions": 544
+      },
+      "records": 16,
+      "coverage": 1.0,
+      "empty_predictions": 0,
+      "nonempty_outputs_on_empty_reference": 0,
+      "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+      "arabic_compat": {
+        "wer": 1.8650793650793651,
+        "cer": 1.796847635726795,
+        "reference_words": 126,
+        "reference_characters": 571,
+        "word_edits": {
+          "substitutions": 36,
+          "deletions": 90,
+          "insertions": 109
+        },
+        "character_edits": {
+          "substitutions": 81,
+          "deletions": 401,
+          "insertions": 544
+        }
+      }
+    },
+    "natural_asr_proxy": {
+      "wer": 1.7063492063492063,
+      "cer": 1.2889667250437828,
+      "reference_words": 126,
+      "reference_characters": 571,
+      "word_edits": {
+        "substitutions": 92,
+        "deletions": 16,
+        "insertions": 107
+      },
+      "character_edits": {
+        "substitutions": 117,
+        "deletions": 69,
+        "insertions": 550
+      },
+      "records": 16,
+      "coverage": 1.0,
+      "empty_predictions": 0,
+      "nonempty_outputs_on_empty_reference": 0,
+      "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+      "arabic_compat": {
+        "wer": 1.7063492063492063,
+        "cer": 1.2889667250437828,
+        "reference_words": 126,
+        "reference_characters": 571,
+        "word_edits": {
+          "substitutions": 92,
+          "deletions": 16,
+          "insertions": 107
+        },
+        "character_edits": {
+          "substitutions": 117,
+          "deletions": 69,
+          "insertions": 550
+        }
+      }
+    },
+    "native_mos": null,
+    "native_intelligibility_reviewed_records": 0,
+    "asr_proxy_is_native_certification": false
+  },
+  "unknown_input_records": 1,
+  "adapter_clean_reload_pass": true,
+  "training_complete": true,
+  "public_release_ready": false,
+  "speaker_person_identity_verified": false,
+  "synthesis_permission": "user_attested",
+  "latin_speech_validated": false,
+  "native_mos": null
+}

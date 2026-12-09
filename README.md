@@ -2,7 +2,7 @@
 
 Balochi speech research tools and model adaptation, with Arabic-first ASR and explicit evidence for each released capability. This project preserves the original recordings and separates training, validation and final test data using connected speaker/audio groups and transcript leakage exclusions.
 
-**Work in progress. No final BalVoice model is released yet.** Full Whisper-small adaptation is running on 11,397 training recordings and has entered its second epoch. The Linux server connection is restored. Full multi-voice synthesis training is running on 8,891 training pairs, with single-voice continuation queued afterward. Both voice workflows passed real training, checkpoint, reload and synthesis diagnostics. Jobs currently use CPU because fresh CUDA allocation still fails. See [PROGRESS.md](PROGRESS.md) for measured status and limitations, and [training operations](docs/TRAINING.md) for monitoring.
+**Experimental speech research release.** ASR and both TTS training runs have completed on the existing Linux server. On the frozen 479-record test partition, Whisper-small adaptation reduced CER from 48.54% to 25.05% and WER from 95.83% to 61.65%. ASR remains imperfect and requires transcript review. TTS checkpoints completed training but failed generated-speech intelligibility checks; they remain private research artifacts. See [PROGRESS.md](PROGRESS.md), [evaluation reports](reports/) and [training operations](docs/TRAINING.md).
 
 ## Data
 
@@ -36,3 +36,9 @@ Training dependencies are optional: `pip install -e '.[training]'`. Do not repla
 - No native-reviewed benchmark, MOS, perfect accuracy, direct Latin speech training or general conversational ability is claimed.
 
 Model and dataset licenses are separate from the original project code. Publication receipts will identify exact revisions and clean inference checks for each release.
+
+## Inference and release scope
+
+Each model export includes a standalone [inference example](examples/inference.py), its trained safetensors adapter, local processor/tokenizer, pinned base configuration and actual evaluation. Base weights are downloaded separately. Follow the model card's installation and download instructions; inputs longer than 30 seconds must be split before ASR inference.
+
+This release covers dataset preparation, ASR/TTS adaptation, checkpointing, evaluation and model export. FastAPI, Studio, larger ASR, learned G2P, validated Latin speech and conversation are not implemented or released. No existing OCR, text-model or robot-command repository is overwritten.

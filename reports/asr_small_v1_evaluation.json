@@ -1,0 +1,668 @@
+{
+  "architecture": "openai/whisper-small with original BalVoice rank-16 q/v LoRA",
+  "base_revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+  "conditioning": "ur",
+  "optimizer_updates": 2000,
+  "examples_seen": 15997,
+  "eligible_training_records": 11397,
+  "training_label_excluded_records": 0,
+  "best_checkpoint": "step_0001200",
+  "test": {
+    "wer": 0.6165394402035623,
+    "cer": 0.25050238272951714,
+    "reference_words": 3930,
+    "reference_characters": 17417,
+    "word_edits": {
+      "substitutions": 1843,
+      "deletions": 276,
+      "insertions": 304
+    },
+    "character_edits": {
+      "substitutions": 1700,
+      "deletions": 1288,
+      "insertions": 1375
+    },
+    "records": 479,
+    "coverage": 1.0,
+    "empty_predictions": 0,
+    "nonempty_outputs_on_empty_reference": 0,
+    "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+    "arabic_compat": {
+      "wer": 0.6165394402035623,
+      "cer": 0.25044496756042944,
+      "reference_words": 3930,
+      "reference_characters": 17417,
+      "word_edits": {
+        "substitutions": 1843,
+        "deletions": 276,
+        "insertions": 304
+      },
+      "character_edits": {
+        "substitutions": 1699,
+        "deletions": 1288,
+        "insertions": 1375
+      }
+    },
+    "generation_capped": 2,
+    "inference_seconds": 1498.1261461256072,
+    "evaluated_audio_seconds": 1754.68,
+    "real_time_factor": 0.8537888082873271,
+    "by_script": {
+      "arabic": {
+        "wer": 0.6149322423932498,
+        "cer": 0.24910373539956054,
+        "reference_words": 3911,
+        "reference_characters": 17294,
+        "word_edits": {
+          "substitutions": 1829,
+          "deletions": 275,
+          "insertions": 301
+        },
+        "character_edits": {
+          "substitutions": 1676,
+          "deletions": 1261,
+          "insertions": 1371
+        },
+        "records": 476,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.6149322423932498,
+          "cer": 0.24904591187695155,
+          "reference_words": 3911,
+          "reference_characters": 17294,
+          "word_edits": {
+            "substitutions": 1829,
+            "deletions": 275,
+            "insertions": 301
+          },
+          "character_edits": {
+            "substitutions": 1675,
+            "deletions": 1261,
+            "insertions": 1371
+          }
+        }
+      },
+      "mixed": {
+        "wer": 0.9473684210526315,
+        "cer": 0.44715447154471544,
+        "reference_words": 19,
+        "reference_characters": 123,
+        "word_edits": {
+          "substitutions": 14,
+          "deletions": 1,
+          "insertions": 3
+        },
+        "character_edits": {
+          "substitutions": 24,
+          "deletions": 27,
+          "insertions": 4
+        },
+        "records": 3,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.9473684210526315,
+          "cer": 0.44715447154471544,
+          "reference_words": 19,
+          "reference_characters": 123,
+          "word_edits": {
+            "substitutions": 14,
+            "deletions": 1,
+            "insertions": 3
+          },
+          "character_edits": {
+            "substitutions": 24,
+            "deletions": 27,
+            "insertions": 4
+          }
+        }
+      }
+    },
+    "by_dialect": {
+      "eastern": {
+        "wer": 0.6923076923076923,
+        "cer": 0.22123893805309736,
+        "reference_words": 26,
+        "reference_characters": 113,
+        "word_edits": {
+          "substitutions": 15,
+          "deletions": 2,
+          "insertions": 1
+        },
+        "character_edits": {
+          "substitutions": 14,
+          "deletions": 7,
+          "insertions": 4
+        },
+        "records": 4,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.6923076923076923,
+          "cer": 0.22123893805309736,
+          "reference_words": 26,
+          "reference_characters": 113,
+          "word_edits": {
+            "substitutions": 15,
+            "deletions": 2,
+            "insertions": 1
+          },
+          "character_edits": {
+            "substitutions": 14,
+            "deletions": 7,
+            "insertions": 4
+          }
+        }
+      },
+      "southern": {
+        "wer": 0.6149253731343284,
+        "cer": 0.2609020310633214,
+        "reference_words": 3015,
+        "reference_characters": 13392,
+        "word_edits": {
+          "substitutions": 1404,
+          "deletions": 220,
+          "insertions": 230
+        },
+        "character_edits": {
+          "substitutions": 1328,
+          "deletions": 986,
+          "insertions": 1180
+        },
+        "records": 365,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.6149253731343284,
+          "cer": 0.2609020310633214,
+          "reference_words": 3015,
+          "reference_characters": 13392,
+          "word_edits": {
+            "substitutions": 1404,
+            "deletions": 220,
+            "insertions": 230
+          },
+          "character_edits": {
+            "substitutions": 1328,
+            "deletions": 986,
+            "insertions": 1180
+          }
+        }
+      },
+      "western": {
+        "wer": 0.6197975253093363,
+        "cer": 0.21574642126789367,
+        "reference_words": 889,
+        "reference_characters": 3912,
+        "word_edits": {
+          "substitutions": 424,
+          "deletions": 54,
+          "insertions": 73
+        },
+        "character_edits": {
+          "substitutions": 358,
+          "deletions": 295,
+          "insertions": 191
+        },
+        "records": 110,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.6197975253093363,
+          "cer": 0.21549079754601227,
+          "reference_words": 889,
+          "reference_characters": 3912,
+          "word_edits": {
+            "substitutions": 424,
+            "deletions": 54,
+            "insertions": 73
+          },
+          "character_edits": {
+            "substitutions": 357,
+            "deletions": 295,
+            "insertions": 191
+          }
+        }
+      }
+    }
+  },
+  "baseline_test": {
+    "wer": 0.9582697201017811,
+    "cer": 0.4854452546362749,
+    "reference_words": 3930,
+    "reference_characters": 17417,
+    "word_edits": {
+      "substitutions": 2629,
+      "deletions": 854,
+      "insertions": 283
+    },
+    "character_edits": {
+      "substitutions": 3305,
+      "deletions": 3235,
+      "insertions": 1915
+    },
+    "records": 479,
+    "coverage": 1.0,
+    "empty_predictions": 0,
+    "nonempty_outputs_on_empty_reference": 0,
+    "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+    "arabic_compat": {
+      "wer": 0.9582697201017811,
+      "cer": 0.4854452546362749,
+      "reference_words": 3930,
+      "reference_characters": 17417,
+      "word_edits": {
+        "substitutions": 2629,
+        "deletions": 854,
+        "insertions": 283
+      },
+      "character_edits": {
+        "substitutions": 3305,
+        "deletions": 3235,
+        "insertions": 1915
+      }
+    },
+    "generation_capped": 2,
+    "inference_seconds": 1360.3551857387647,
+    "evaluated_audio_seconds": 1754.68,
+    "real_time_factor": 0.7752725201967109,
+    "by_script": {
+      "arabic": {
+        "wer": 0.9583226796215801,
+        "cer": 0.4849658841216607,
+        "reference_words": 3911,
+        "reference_characters": 17294,
+        "word_edits": {
+          "substitutions": 2615,
+          "deletions": 851,
+          "insertions": 282
+        },
+        "character_edits": {
+          "substitutions": 3271,
+          "deletions": 3203,
+          "insertions": 1913
+        },
+        "records": 476,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.9583226796215801,
+          "cer": 0.4849658841216607,
+          "reference_words": 3911,
+          "reference_characters": 17294,
+          "word_edits": {
+            "substitutions": 2615,
+            "deletions": 851,
+            "insertions": 282
+          },
+          "character_edits": {
+            "substitutions": 3271,
+            "deletions": 3203,
+            "insertions": 1913
+          }
+        }
+      },
+      "mixed": {
+        "wer": 0.9473684210526315,
+        "cer": 0.5528455284552846,
+        "reference_words": 19,
+        "reference_characters": 123,
+        "word_edits": {
+          "substitutions": 14,
+          "deletions": 3,
+          "insertions": 1
+        },
+        "character_edits": {
+          "substitutions": 34,
+          "deletions": 32,
+          "insertions": 2
+        },
+        "records": 3,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.9473684210526315,
+          "cer": 0.5528455284552846,
+          "reference_words": 19,
+          "reference_characters": 123,
+          "word_edits": {
+            "substitutions": 14,
+            "deletions": 3,
+            "insertions": 1
+          },
+          "character_edits": {
+            "substitutions": 34,
+            "deletions": 32,
+            "insertions": 2
+          }
+        }
+      }
+    },
+    "by_dialect": {
+      "eastern": {
+        "wer": 0.8846153846153846,
+        "cer": 0.39823008849557523,
+        "reference_words": 26,
+        "reference_characters": 113,
+        "word_edits": {
+          "substitutions": 18,
+          "deletions": 5,
+          "insertions": 0
+        },
+        "character_edits": {
+          "substitutions": 23,
+          "deletions": 19,
+          "insertions": 3
+        },
+        "records": 4,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.8846153846153846,
+          "cer": 0.39823008849557523,
+          "reference_words": 26,
+          "reference_characters": 113,
+          "word_edits": {
+            "substitutions": 18,
+            "deletions": 5,
+            "insertions": 0
+          },
+          "character_edits": {
+            "substitutions": 23,
+            "deletions": 19,
+            "insertions": 3
+          }
+        }
+      },
+      "southern": {
+        "wer": 0.9797678275290216,
+        "cer": 0.5129928315412187,
+        "reference_words": 3015,
+        "reference_characters": 13392,
+        "word_edits": {
+          "substitutions": 2048,
+          "deletions": 633,
+          "insertions": 273
+        },
+        "character_edits": {
+          "substitutions": 2613,
+          "deletions": 2436,
+          "insertions": 1821
+        },
+        "records": 365,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.9797678275290216,
+          "cer": 0.5129928315412187,
+          "reference_words": 3015,
+          "reference_characters": 13392,
+          "word_edits": {
+            "substitutions": 2048,
+            "deletions": 633,
+            "insertions": 273
+          },
+          "character_edits": {
+            "substitutions": 2613,
+            "deletions": 2436,
+            "insertions": 1821
+          }
+        }
+      },
+      "western": {
+        "wer": 0.8875140607424072,
+        "cer": 0.3936605316973415,
+        "reference_words": 889,
+        "reference_characters": 3912,
+        "word_edits": {
+          "substitutions": 563,
+          "deletions": 216,
+          "insertions": 10
+        },
+        "character_edits": {
+          "substitutions": 669,
+          "deletions": 780,
+          "insertions": 91
+        },
+        "records": 110,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.8875140607424072,
+          "cer": 0.3936605316973415,
+          "reference_words": 889,
+          "reference_characters": 3912,
+          "word_edits": {
+            "substitutions": 563,
+            "deletions": 216,
+            "insertions": 10
+          },
+          "character_edits": {
+            "substitutions": 669,
+            "deletions": 780,
+            "insertions": 91
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "wer": 0.8354186717998076,
+    "cer": 0.7156638406453206,
+    "reference_words": 13507,
+    "reference_characters": 60745,
+    "word_edits": {
+      "substitutions": 7528,
+      "deletions": 1808,
+      "insertions": 1948
+    },
+    "character_edits": {
+      "substitutions": 11985,
+      "deletions": 7440,
+      "insertions": 24048
+    },
+    "records": 1349,
+    "coverage": 1.0,
+    "empty_predictions": 0,
+    "nonempty_outputs_on_empty_reference": 0,
+    "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+    "arabic_compat": {
+      "wer": 0.8354186717998076,
+      "cer": 0.7156638406453206,
+      "reference_words": 13507,
+      "reference_characters": 60745,
+      "word_edits": {
+        "substitutions": 7528,
+        "deletions": 1808,
+        "insertions": 1948
+      },
+      "character_edits": {
+        "substitutions": 11985,
+        "deletions": 7440,
+        "insertions": 24048
+      }
+    },
+    "generation_capped": 67,
+    "inference_seconds": 5394.490368893836,
+    "evaluated_audio_seconds": 7682.256,
+    "real_time_factor": 0.7022013284761449,
+    "by_script": {
+      "arabic": {
+        "wer": 0.8345566207309766,
+        "cer": 0.7068804586972465,
+        "reference_words": 13352,
+        "reference_characters": 59996,
+        "word_edits": {
+          "substitutions": 7467,
+          "deletions": 1737,
+          "insertions": 1939
+        },
+        "character_edits": {
+          "substitutions": 11604,
+          "deletions": 7350,
+          "insertions": 23456
+        },
+        "records": 1338,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.8345566207309766,
+          "cer": 0.7068804586972465,
+          "reference_words": 13352,
+          "reference_characters": 59996,
+          "word_edits": {
+            "substitutions": 7467,
+            "deletions": 1737,
+            "insertions": 1939
+          },
+          "character_edits": {
+            "substitutions": 11604,
+            "deletions": 7350,
+            "insertions": 23456
+          }
+        }
+      },
+      "latin": {
+        "wer": 1.0,
+        "cer": 73.33333333333333,
+        "reference_words": 2,
+        "reference_characters": 6,
+        "word_edits": {
+          "substitutions": 2,
+          "deletions": 0,
+          "insertions": 0
+        },
+        "character_edits": {
+          "substitutions": 6,
+          "deletions": 0,
+          "insertions": 434
+        },
+        "records": 2,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 1.0,
+          "cer": 73.33333333333333,
+          "reference_words": 2,
+          "reference_characters": 6,
+          "word_edits": {
+            "substitutions": 2,
+            "deletions": 0,
+            "insertions": 0
+          },
+          "character_edits": {
+            "substitutions": 6,
+            "deletions": 0,
+            "insertions": 434
+          }
+        }
+      },
+      "mixed": {
+        "wer": 0.9084967320261438,
+        "cer": 0.8384925975773889,
+        "reference_words": 153,
+        "reference_characters": 743,
+        "word_edits": {
+          "substitutions": 59,
+          "deletions": 71,
+          "insertions": 9
+        },
+        "character_edits": {
+          "substitutions": 375,
+          "deletions": 90,
+          "insertions": 158
+        },
+        "records": 9,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.9084967320261438,
+          "cer": 0.8384925975773889,
+          "reference_words": 153,
+          "reference_characters": 743,
+          "word_edits": {
+            "substitutions": 59,
+            "deletions": 71,
+            "insertions": 9
+          },
+          "character_edits": {
+            "substitutions": 375,
+            "deletions": 90,
+            "insertions": 158
+          }
+        }
+      }
+    },
+    "by_dialect": {
+      "eastern": {
+        "wer": 0.8354186717998076,
+        "cer": 0.7156638406453206,
+        "reference_words": 13507,
+        "reference_characters": 60745,
+        "word_edits": {
+          "substitutions": 7528,
+          "deletions": 1808,
+          "insertions": 1948
+        },
+        "character_edits": {
+          "substitutions": 11985,
+          "deletions": 7440,
+          "insertions": 24048
+        },
+        "records": 1349,
+        "coverage": 1.0,
+        "empty_predictions": 0,
+        "nonempty_outputs_on_empty_reference": 0,
+        "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+        "arabic_compat": {
+          "wer": 0.8354186717998076,
+          "cer": 0.7156638406453206,
+          "reference_words": 13507,
+          "reference_characters": 60745,
+          "word_edits": {
+            "substitutions": 7528,
+            "deletions": 1808,
+            "insertions": 1948
+          },
+          "character_edits": {
+            "substitutions": 11985,
+            "deletions": 7440,
+            "insertions": 24048
+          }
+        }
+      }
+    }
+  },
+  "native_reviewed_records": 0,
+  "natural_person_independence_verified": false,
+  "training_complete": true,
+  "export_and_clean_inference_verified": false,
+  "public_release_ready": false
+}
