@@ -1,0 +1,64 @@
+{
+  "hub_inference_status.json": {
+    "phase": "complete",
+    "models": {
+      "BalASR-Small": {
+        "repo": "shah-bakhsh/BalASR-Small",
+        "revision": "bd2d639bf7428683ddd50b9808c141f15bc18fb4",
+        "passed": true,
+        "checked_examples": 3,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      }
+    },
+    "environment": "new venv inheriting existing shared Torch; exact isolated PEFT/SentencePiece; no source PYTHONPATH",
+    "python": "3.12.15",
+    "runtime": {
+      "torch": "2.14.1+cu126",
+      "transformers": "5.20.2",
+      "peft": "0.21.2",
+      "sentencepiece": "0.2.3"
+    }
+  },
+  "hub_inference_all_models.json": {
+    "phase": "complete",
+    "models": {
+      "BalASR-Small": {
+        "repo": "shah-bakhsh/BalASR-Small",
+        "revision": "aacbeeac48d1cc00ddce55878aa7d662d490d5e9",
+        "passed": true,
+        "checked_examples": 3,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      },
+      "BalTTS-Multispeaker": {
+        "repo": "shah-bakhsh/BalTTS-Multispeaker",
+        "revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
+        "passed": true,
+        "checked_examples": 2,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      },
+      "BalTTS": {
+        "repo": "shah-bakhsh/BalTTS",
+        "revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
+        "passed": true,
+        "checked_examples": 1,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      }
+    },
+    "environment": "new venv inheriting existing shared Torch; exact isolated PEFT/SentencePiece; no source PYTHONPATH",
+    "python": "3.12.15",
+    "runtime": {
+      "torch": "2.14.1+cu126",
+      "transformers": "5.20.2",
+      "peft": "0.21.2",
+      "sentencepiece": "0.2.3"
+    }
+  }
+}

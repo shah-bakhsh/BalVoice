@@ -1,0 +1,65 @@
+{
+  "hub_stage_status.json": {
+    "phase": "complete",
+    "models": {
+      "BalASR-Small": {
+        "repo": "shah-bakhsh/BalASR-Small",
+        "revision": "aacbeeac48d1cc00ddce55878aa7d662d490d5e9",
+        "private": true,
+        "release_sha256": "a6185ff30841dc3f946c625b91f90c40a4e6da47a958d15be149953fefff4cbd"
+      },
+      "BalTTS-Multispeaker": {
+        "repo": "shah-bakhsh/BalTTS-Multispeaker",
+        "revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
+        "private": true,
+        "release_sha256": "f4c321e6248d4e11741d0742da2aaae0cab09fc3f929003b0382a0a823b6d033"
+      },
+      "BalTTS": {
+        "repo": "shah-bakhsh/BalTTS",
+        "revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
+        "private": true,
+        "release_sha256": "797cbbbf7d6e0eb6f1aab512201ab1d84835907db56649cdf141e274d6ead7cb"
+      }
+    }
+  },
+  "hub_inference_status.json": {
+    "phase": "complete",
+    "models": {
+      "BalASR-Small": {
+        "repo": "shah-bakhsh/BalASR-Small",
+        "revision": "aacbeeac48d1cc00ddce55878aa7d662d490d5e9",
+        "passed": true,
+        "checked_examples": 3,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      },
+      "BalTTS-Multispeaker": {
+        "repo": "shah-bakhsh/BalTTS-Multispeaker",
+        "revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
+        "passed": true,
+        "checked_examples": 2,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      },
+      "BalTTS": {
+        "repo": "shah-bakhsh/BalTTS",
+        "revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
+        "passed": true,
+        "checked_examples": 1,
+        "download_hashes_match": true,
+        "inference_mechanics_only": true,
+        "native_intelligibility_validated": false
+      }
+    },
+    "environment": "new venv inheriting existing shared Torch; exact isolated PEFT/SentencePiece; no source PYTHONPATH",
+    "python": "3.12.15",
+    "runtime": {
+      "torch": "2.14.1+cu126",
+      "transformers": "5.20.2",
+      "peft": "0.21.2",
+      "sentencepiece": "0.2.3"
+    }
+  }
+}

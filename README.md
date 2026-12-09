@@ -39,6 +39,8 @@ Model and dataset licenses are separate from the original project code. Publicat
 
 ## Inference and release scope
 
+Models: [BalASR-Small](https://huggingface.co/shah-bakhsh/BalASR-Small), [BalTTS](https://huggingface.co/shah-bakhsh/BalTTS) (private research), and [BalTTS-Multispeaker](https://huggingface.co/shah-bakhsh/BalTTS-Multispeaker) (private research). See the [release report](reports/FINAL_RELEASE_REPORT.md) and [exact revisions](reports/publication_receipts.json).
+
 Each model export includes a standalone [inference example](examples/inference.py), its trained safetensors adapter, local processor/tokenizer, pinned base configuration and actual evaluation. Base weights are downloaded separately. Follow the model card's installation and download instructions; inputs longer than 30 seconds must be split before ASR inference.
 
 This release covers dataset preparation, ASR/TTS adaptation, checkpointing, evaluation and model export. FastAPI, Studio, larger ASR, learned G2P, validated Latin speech and conversation are not implemented or released. No existing OCR, text-model or robot-command repository is overwritten.

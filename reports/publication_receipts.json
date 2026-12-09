@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-09",
+  "models": {
+    "BalASR-Small": {
+      "repo": "shah-bakhsh/BalASR-Small",
+      "revision": "bd2d639bf7428683ddd50b9808c141f15bc18fb4",
+      "tag": "v0.1.0",
+      "private": false,
+      "anonymous_http_status": 200,
+      "clean_download_inference_passed": true,
+      "test_cer": 0.25050238272951714,
+      "test_wer": 0.6165394402035623,
+      "experimental": true,
+      "latin_speech_validated": false
+    },
+    "BalTTS": {
+      "repo": "shah-bakhsh/BalTTS",
+      "revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
+      "private": true,
+      "release_sha256": "797cbbbf7d6e0eb6f1aab512201ab1d84835907db56649cdf141e274d6ead7cb",
+      "clean_download_inference_passed": true,
+      "public_quality_gate_passed": false,
+      "quality_status": "private research: intelligibility failed"
+    },
+    "BalTTS-Multispeaker": {
+      "repo": "shah-bakhsh/BalTTS-Multispeaker",
+      "revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
+      "private": true,
+      "release_sha256": "f4c321e6248d4e11741d0742da2aaae0cab09fc3f929003b0382a0a823b6d033",
+      "clean_download_inference_passed": true,
+      "public_quality_gate_passed": false,
+      "quality_status": "private research: intelligibility failed"
+    }
+  },
+  "github": {
+    "repo": "shah-bakhsh/BalVoice",
+    "private": false,
+    "reviewed_code_commit": "9fb92373e22b1361f60838f2f793c0f15643bd8b"
+  },
+  "native_mos": null,
+  "latin_speech_validated": false
+}

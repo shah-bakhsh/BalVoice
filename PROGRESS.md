@@ -23,7 +23,7 @@
 | BalSpeechBench |479-rowtestpartitionfrozen; no native-independent benchmark certification |
 | BalVoice conversation | BLOCKED: no validated generator/TTS chain |
 | API / Studio | NOT STARTED |
-| New publication | Export and clean-inference checks in progress; private staging before per-component release |
+| New publication | PUBLIC: BalASR-Small and GitHub code; PRIVATE: BalTTS and BalTTS-Multispeaker; exact Hub revisions verified |
 
 
 ## Intake implemented and tested
@@ -91,3 +91,6 @@ Source transfer is privately staged under~/test/balvoice-20261207-run01 with0700
 - The independent final core review found no critical issue or private transcript/identity exposure. Its important finding concerns future ASR resumes: the old identity/cache did not bind all shared preprocessing and runtime dependencies. Added test-first regression checks, full shared-code/runtime fingerprints, and an explicit extractor recipe/cache policy for future runs. Historical completed configurations, checkpoints, metrics and weights remain unchanged; no retroactive fingerprint is claimed. Original training source is preserved in commit e532276.
 - Strict export tests exclude original audio, optimizer/state files and unexpected paths. Each selected exported adapter was loaded by the bundled standalone example; ASR reproduced three original held-out predictions exactly, and both private TTS adapters generated bounded finite waveforms. Tensor checks found finite weights and nonzero trained LoRA updates. These mechanics checks do not certify TTS intelligibility.
 - An export attempt correctly rejected an imported Python bytecode cache. That failed directory was preserved; the successful export used PYTHONDONTWRITEBYTECODE=1 and a fresh versioned directory. Raw source data and generated verification audio stay private on the server.
+- Final checks passed: 69 server tests in 12.83 seconds, 64 local tests with five server-only skips, lint and GitHub CI. A new isolated server environment downloaded all three exact Hub revisions, verified every file hash and ran the public inference examples without a training-source PYTHONPATH. The final ASR metadata revision was independently downloaded and tested again.
+- BalASR-Small is public at bd2d639bf7428683ddd50b9808c141f15bc18fb4, tag v0.1.0; anonymous metadata HTTP 200 was verified. BalTTS-Multispeaker remains private at 702fee3b93e0fb013d1ee648822ed96efae05b3f; BalTTS remains private at 3d4b2ec21545d8395e89f6cc072c1558d9e313da. The GitHub BalVoice repository is public; all uploaded source files matched the reviewed commit. No original audio, personal mappings or credentials were included.
+- Final scope and evidence are recorded in reports/FINAL_RELEASE_REPORT.md and reports/publication_receipts.json. This completes the three feasible training jobs and scoped artifact uploads; it does not complete unavailable Latin speech, usable public TTS, larger ASR, G2P, API/Studio or voice conversation.

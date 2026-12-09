@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-09",
+  "passed": 69,
+  "failed": 0,
+  "seconds": 12.83,
+  "cuda_initialization_warning": true,
+  "real_server_model_tests": true
+}
