@@ -1,0 +1,9 @@
+{
+  "phase": "complete",
+  "steps": 24,
+  "max_hidden_difference": 2.6226043701171875e-06,
+  "mean_hidden_difference": 1.2284520778393926e-07,
+  "all_close_1e4": true,
+  "postnet_method_uses_active_head": true,
+  "trained_weights_modified": false
+}

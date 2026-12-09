@@ -1,0 +1,33 @@
+{
+  "scope": "bounded CPU training pilot, not production speech quality",
+  "source_base_commit": "11c415ae45d3df9c43e67fa4a9135ed43c9c703a",
+  "reviewed_files": [
+    "src/balvoice/tts/decoder_inputs.py",
+    "training/pilot_tts_generation.py",
+    "tests/test_tts_decoder_inputs.py"
+  ],
+  "critical_findings": 0,
+  "important_findings": 0,
+  "minor_findings": [
+    {
+      "issue": "Bind evaluated generated audio and prediction artifacts to hashes.",
+      "resolution": "Reviewed operational queue seals per-arm immutable receipts for declared prompt WAVs, flags, prediction/evaluation/config files and checkpoints; verifies and skips completed arms on restart.",
+      "resolved_for_owned_queue": true
+    }
+  ],
+  "actual_server_tests": {"passed": 72, "failed": 0, "seconds": 12.09, "cuda_initialization_warning": true},
+  "local_tests": {"passed": 64, "skipped_server_only": 8, "failed": 0},
+  "workflow_checks": {
+    "ordinary_continuation": {"updates": 1, "examples_seen": 8, "reload_validation_loss_matches": true, "actual_validation_generations": 4, "seconds": 43.16141443699598},
+    "self_conditioning": {"updates": 1, "examples_seen": 8, "reload_validation_loss_matches": true, "actual_validation_generations": 4, "seconds": 45.89147545117885}
+  },
+  "resume_evidence": "Existing real TTS test verifies exact next-step optimizer/RNG/voice continuation. Pilot workflow checks save/reload validation loss; no separate pilot-specific post-resume update is claimed.",
+  "readiness": "bounded private experiment only",
+  "not_certified": [
+    "native intelligibility, clarity, naturalness or actual improvement",
+    "a unique cause or established repair for generation failure",
+    "independent benchmark quality or formal MOS",
+    "CUDA behavior or generalized mixed-module-mode preservation"
+  ],
+  "published_weights_changed": false
+}

@@ -4,6 +4,10 @@ Balochi speech research tools and model adaptation, with Arabic-first ASR and ex
 
 **Public experimental speech research release — v0.1.1.** ASR and both TTS training runs completed on the existing Linux server. All three adapters are public. On the frozen 479-record test partition, Whisper-small adaptation reduced CER from 48.54% to 25.05% and WER from 95.83% to 61.65%. ASR requires transcript review. The two TTS checkpoints are public research previews with failed generated-speech intelligibility checks. See [PROGRESS.md](PROGRESS.md), [evaluation reports](reports/) and [training operations](docs/TRAINING.md).
 
+**Voice-quality follow-up:** the owner's [six-clip listening review](reports/native_listening_feedback_v1.json) found natural references and a target-mel reconstruction understandable, while generated speech was not understandable and had unclear voices. Cache and trained-head dispatch checks did not reveal an inference defect. A [bounded private training comparison](docs/superpowers/plans/2026-12-09-tts-generation-pilot.md) investigates generation from text. Its candidates need listening review; they do not replace the public weights or establish improved speech quality.
+
+The [100-update pilot results](reports/tts_generation_pilot_v1.json) are negative: both continuations have worse generation proxies and more capped outputs than the unchanged parent on the four declared prompts. Neither candidate was promoted. Small improvements in mel loss did not establish better speech.
+
 ## Data
 
 The supplied speech ZIP has14,055metadatarecords and13,637availableaudiofiles.418missingreferences,140decodefailuresand38duplicates were excluded.13,459recordings/15.2804measuredhours remain before234split-text exclusions. The frozen split has11,397training,1,349validationand479testrecordings.17provided speakerlabels are not17verified natural people. A separate Latin text collection has no paired audio and is not counted as supervised speech data.

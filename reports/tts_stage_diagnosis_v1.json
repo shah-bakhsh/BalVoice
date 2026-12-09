@@ -1,0 +1,217 @@
+{
+  "phase": "complete",
+  "stage_details": {
+    "multi": {
+      "guided_attention_loss": true,
+      "rows": [
+        {
+          "id": "bal_000709fbf142331db74a5f21",
+          "voice_id": "voice_01",
+          "teacher_forced_loss": 0.7962542772293091,
+          "natural_seconds": 4.44,
+          "teacher_seconds": 4.448,
+          "alignment": {
+            "decoder_steps": 139,
+            "input_tokens": 42,
+            "peak_token_coverage": 0.6190476190476191,
+            "backward_step_fraction": 0.10144927536231885,
+            "first_peak": 0,
+            "last_peak": 0
+          }
+        },
+        {
+          "id": "bal_01cc429ae81782d69d780dfd",
+          "voice_id": "voice_02",
+          "teacher_forced_loss": 0.5432988405227661,
+          "natural_seconds": 6.2525,
+          "teacher_seconds": 6.24,
+          "alignment": {
+            "decoder_steps": 195,
+            "input_tokens": 53,
+            "peak_token_coverage": 0.5094339622641509,
+            "backward_step_fraction": 0.13402061855670103,
+            "first_peak": 0,
+            "last_peak": 48
+          }
+        }
+      ]
+    },
+    "single": {
+      "guided_attention_loss": true,
+      "rows": [
+        {
+          "id": "bal_000709fbf142331db74a5f21",
+          "voice_id": "voice_01",
+          "teacher_forced_loss": 0.7880668044090271,
+          "natural_seconds": 4.44,
+          "teacher_seconds": 4.448,
+          "alignment": {
+            "decoder_steps": 139,
+            "input_tokens": 42,
+            "peak_token_coverage": 0.6190476190476191,
+            "backward_step_fraction": 0.10869565217391304,
+            "first_peak": 0,
+            "last_peak": 0
+          }
+        }
+      ]
+    }
+  },
+  "diagnostic_asr_proxy": {
+    "generated": {
+      "wer": 5.6,
+      "cer": 5.141791044776119,
+      "reference_words": 30,
+      "reference_characters": 134,
+      "word_edits": {
+        "substitutions": 11,
+        "deletions": 19,
+        "insertions": 138
+      },
+      "character_edits": {
+        "substitutions": 89,
+        "deletions": 32,
+        "insertions": 568
+      },
+      "records": 3,
+      "coverage": 1.0,
+      "empty_predictions": 0,
+      "nonempty_outputs_on_empty_reference": 0,
+      "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+      "arabic_compat": {
+        "wer": 5.6,
+        "cer": 5.141791044776119,
+        "reference_words": 30,
+        "reference_characters": 134,
+        "word_edits": {
+          "substitutions": 11,
+          "deletions": 19,
+          "insertions": 138
+        },
+        "character_edits": {
+          "substitutions": 89,
+          "deletions": 32,
+          "insertions": 568
+        }
+      }
+    },
+    "natural_reference": {
+      "wer": 0.38095238095238093,
+      "cer": 0.11827956989247312,
+      "reference_words": 21,
+      "reference_characters": 93,
+      "word_edits": {
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1
+      },
+      "character_edits": {
+        "substitutions": 6,
+        "deletions": 2,
+        "insertions": 3
+      },
+      "records": 2,
+      "coverage": 1.0,
+      "empty_predictions": 0,
+      "nonempty_outputs_on_empty_reference": 0,
+      "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+      "arabic_compat": {
+        "wer": 0.38095238095238093,
+        "cer": 0.11827956989247312,
+        "reference_words": 21,
+        "reference_characters": 93,
+        "word_edits": {
+          "substitutions": 7,
+          "deletions": 0,
+          "insertions": 1
+        },
+        "character_edits": {
+          "substitutions": 6,
+          "deletions": 2,
+          "insertions": 3
+        }
+      }
+    },
+    "reference_mel_reconstruction": {
+      "wer": 0.38095238095238093,
+      "cer": 0.10752688172043011,
+      "reference_words": 21,
+      "reference_characters": 93,
+      "word_edits": {
+        "substitutions": 7,
+        "deletions": 0,
+        "insertions": 1
+      },
+      "character_edits": {
+        "substitutions": 5,
+        "deletions": 2,
+        "insertions": 3
+      },
+      "records": 2,
+      "coverage": 1.0,
+      "empty_predictions": 0,
+      "nonempty_outputs_on_empty_reference": 0,
+      "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+      "arabic_compat": {
+        "wer": 0.38095238095238093,
+        "cer": 0.10752688172043011,
+        "reference_words": 21,
+        "reference_characters": 93,
+        "word_edits": {
+          "substitutions": 7,
+          "deletions": 0,
+          "insertions": 1
+        },
+        "character_edits": {
+          "substitutions": 5,
+          "deletions": 2,
+          "insertions": 3
+        }
+      }
+    },
+    "teacher_forced_prediction": {
+      "wer": 0.6,
+      "cer": 0.1791044776119403,
+      "reference_words": 30,
+      "reference_characters": 134,
+      "word_edits": {
+        "substitutions": 15,
+        "deletions": 1,
+        "insertions": 2
+      },
+      "character_edits": {
+        "substitutions": 15,
+        "deletions": 3,
+        "insertions": 6
+      },
+      "records": 3,
+      "coverage": 1.0,
+      "empty_predictions": 0,
+      "nonempty_outputs_on_empty_reference": 0,
+      "profile": "NFC, whitespace, control filtering; case/punctuation/letters/joiners retained; CER includes spaces",
+      "arabic_compat": {
+        "wer": 0.6,
+        "cer": 0.1791044776119403,
+        "reference_words": 30,
+        "reference_characters": 134,
+        "word_edits": {
+          "substitutions": 15,
+          "deletions": 1,
+          "insertions": 2
+        },
+        "character_edits": {
+          "substitutions": 15,
+          "deletions": 3,
+          "insertions": 6
+        }
+      }
+    }
+  },
+  "samples": 10,
+  "adapted_asr_saw_natural_source_in_training": true,
+  "proxy_is_independent_native_quality": false,
+  "native_reviewed_records": 0,
+  "trained_weights_modified": false,
+  "review_archive_bytes": 603270,
+  "review_archive_sha256": "41a7c8ae20b30de2ff14c459b35e5ea6d2a3fbcc20a95c7a06eddefc2893db3a"
+}

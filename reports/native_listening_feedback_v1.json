@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "reviewer": "owner, who offered Balochi listening review",
+  "reviewer_qualification_independently_verified": false,
+  "review_type": "small diagnostic listening set",
+  "formal_mos": null,
+  "independent_benchmark": false,
+  "clips_reviewed": 6,
+  "understandable": ["A", "D", "F"],
+  "not_understandable": ["B", "C", "E"],
+  "generated_voice_comment": "voices are not clear",
+  "natural_reference_transcript_match": "not explicitly confirmed; understandability was reported",
+  "clip_roles": {
+    "A": "natural reference, prompt 1",
+    "B": "multispeaker generated speech, prompt 1",
+    "C": "single-voice generated speech, prompt 1",
+    "D": "natural reference, prompt 2",
+    "E": "multispeaker generated speech, prompt 2",
+    "F": "prompt 1 reference reconstructed from target mels through the vocoder"
+  },
+  "interpretation": "Reference and reconstruction audio retained understandability in this small set; text-only generation did not. This supports investigating free-running generation, not a validated voice-quality claim."
+}

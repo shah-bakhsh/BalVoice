@@ -1,0 +1,256 @@
+{
+  "purpose": "bounded private TTS generation pilot",
+  "full_retraining": false,
+  "published_weights_replaced": false,
+  "native_listening_complete": false,
+  "quality_improved": null,
+  "final_test_used_for_selection": false,
+  "arms": {
+    "parent": {
+      "optimizer_updates": 0,
+      "examples_seen": 0,
+      "validation_subset_loss": 0.6911311904386792,
+      "validation_records": 64,
+      "adapter_reload_pass": null,
+      "loaded_verified_parent": true,
+      "elapsed_seconds": 57.210789687000215,
+      "native_quality_passed": false,
+      "fully_trained_release": false,
+      "public_release_ready": false,
+      "pilot_complete": true,
+      "generation": {
+        "records": 4,
+        "valid_waveforms": 4,
+        "generation_capped": 0,
+        "unknown_input_records": 0,
+        "native_mos": null,
+        "native_intelligibility_reviewed_records": 0,
+        "generated_asr_proxy": {
+          "cer": 0.8901098901098901,
+          "wer": 1.0,
+          "records": 4,
+          "coverage": 1.0,
+          "empty_predictions": 0
+        },
+        "natural_asr_proxy": {
+          "cer": 0.34615384615384615,
+          "wer": 0.8333333333333334,
+          "records": 4,
+          "coverage": 1.0,
+          "empty_predictions": 0
+        }
+      },
+      "artifact_receipt_sha256": "c42b3a6115d697187366ce18331f227172b10061ddd98bb497700e61f98c7c83",
+      "generated_artifacts": [
+        {
+          "id": "bal_0e0fd84bd6fe52f310a91e04",
+          "voice_id": "voice_01",
+          "file": "synthesis/bal_0e0fd84bd6fe52f310a91e04.wav",
+          "sha256": "f95193a6c3b90460bb7221b3fbf11eb858fc3bbd72cf53191581dfb77c080561",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_745a2a3e157a901813f78fc8",
+          "voice_id": "voice_01",
+          "file": "synthesis/bal_745a2a3e157a901813f78fc8.wav",
+          "sha256": "80a5ce995b508597dde082ff95ac4e76759afe6acbeef1a59ebb5b723cdbeeba",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_3a043d94d8c7de32ad1d48cb",
+          "voice_id": "voice_02",
+          "file": "synthesis/bal_3a043d94d8c7de32ad1d48cb.wav",
+          "sha256": "cf9547df9dea7c02a9313c76a63386b61eff642cfa616080d8cbaf694b169557",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_7352ed16b1097ac8f5c775e4",
+          "voice_id": "voice_02",
+          "file": "synthesis/bal_7352ed16b1097ac8f5c775e4.wav",
+          "sha256": "c42ce7764e617af82ead159d0e1e144dd548d04986ea8f272a80e5f60a174f9e",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        }
+      ]
+    },
+    "baseline": {
+      "optimizer_updates": 100,
+      "examples_seen": 800,
+      "validation_subset_loss": 0.6869821867771154,
+      "validation_records": 64,
+      "adapter_reload_pass": true,
+      "loaded_verified_parent": true,
+      "elapsed_seconds": 409.34448844986036,
+      "native_quality_passed": false,
+      "fully_trained_release": false,
+      "public_release_ready": false,
+      "pilot_complete": true,
+      "generation": {
+        "records": 4,
+        "valid_waveforms": 4,
+        "generation_capped": 3,
+        "unknown_input_records": 0,
+        "native_mos": null,
+        "native_intelligibility_reviewed_records": 0,
+        "generated_asr_proxy": {
+          "cer": 9.010989010989011,
+          "wer": 7.25,
+          "records": 4,
+          "coverage": 1.0,
+          "empty_predictions": 0
+        },
+        "natural_asr_proxy": {
+          "cer": 0.34615384615384615,
+          "wer": 0.8333333333333334,
+          "records": 4,
+          "coverage": 1.0,
+          "empty_predictions": 0
+        }
+      },
+      "artifact_receipt_sha256": "f9faf28ec2eab120959dbe075e8e07842f0ced8f8e69c635b2511d255c9581d1",
+      "generated_artifacts": [
+        {
+          "id": "bal_0e0fd84bd6fe52f310a91e04",
+          "voice_id": "voice_01",
+          "file": "synthesis/bal_0e0fd84bd6fe52f310a91e04.wav",
+          "sha256": "ba709defe5234fa61fe1ee85e6c7952550f08d533eb85dca27d4f13002f4bce0",
+          "generation_capped": true,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_745a2a3e157a901813f78fc8",
+          "voice_id": "voice_01",
+          "file": "synthesis/bal_745a2a3e157a901813f78fc8.wav",
+          "sha256": "3f73c18f0bc993ad350e7132f7e8722473152343f5fd8ee898ffe817addf556b",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_3a043d94d8c7de32ad1d48cb",
+          "voice_id": "voice_02",
+          "file": "synthesis/bal_3a043d94d8c7de32ad1d48cb.wav",
+          "sha256": "7029086ce5937b96ea635726951c2f547d30b81775cf79466f48962798c944e3",
+          "generation_capped": true,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_7352ed16b1097ac8f5c775e4",
+          "voice_id": "voice_02",
+          "file": "synthesis/bal_7352ed16b1097ac8f5c775e4.wav",
+          "sha256": "f77ffd84ef158ef2f092002cf6ff595d025059fa84c4944d78cbd9b0ff63172c",
+          "generation_capped": true,
+          "unknown_input_tokens": 0
+        }
+      ]
+    },
+    "self_condition": {
+      "optimizer_updates": 100,
+      "examples_seen": 800,
+      "validation_subset_loss": 0.6898924544686229,
+      "validation_records": 64,
+      "adapter_reload_pass": true,
+      "loaded_verified_parent": true,
+      "elapsed_seconds": 494.5957177230157,
+      "native_quality_passed": false,
+      "fully_trained_release": false,
+      "public_release_ready": false,
+      "pilot_complete": true,
+      "generation": {
+        "records": 4,
+        "valid_waveforms": 4,
+        "generation_capped": 2,
+        "unknown_input_records": 0,
+        "native_mos": null,
+        "native_intelligibility_reviewed_records": 0,
+        "generated_asr_proxy": {
+          "cer": 3.89010989010989,
+          "wer": 4.111111111111111,
+          "records": 4,
+          "coverage": 1.0,
+          "empty_predictions": 0
+        },
+        "natural_asr_proxy": {
+          "cer": 0.34615384615384615,
+          "wer": 0.8333333333333334,
+          "records": 4,
+          "coverage": 1.0,
+          "empty_predictions": 0
+        }
+      },
+      "artifact_receipt_sha256": "1ba328e306b44b61ab587209826e11b8ca5a441d221526141416031350f6a1b9",
+      "generated_artifacts": [
+        {
+          "id": "bal_0e0fd84bd6fe52f310a91e04",
+          "voice_id": "voice_01",
+          "file": "synthesis/bal_0e0fd84bd6fe52f310a91e04.wav",
+          "sha256": "b89d0e513fa9873f5bf05f7d00cf869a1a4ea326b51f2e53cf8f3cc4e8ddf680",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_745a2a3e157a901813f78fc8",
+          "voice_id": "voice_01",
+          "file": "synthesis/bal_745a2a3e157a901813f78fc8.wav",
+          "sha256": "43ca2d18273cdfdea67136c1173ca34d115d6185c33a36f89a0e24457858836e",
+          "generation_capped": false,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_3a043d94d8c7de32ad1d48cb",
+          "voice_id": "voice_02",
+          "file": "synthesis/bal_3a043d94d8c7de32ad1d48cb.wav",
+          "sha256": "e35126c28ce3c0b1eeecca7678949281e48d8583b83c55049ac57ffc7bf3332f",
+          "generation_capped": true,
+          "unknown_input_tokens": 0
+        },
+        {
+          "id": "bal_7352ed16b1097ac8f5c775e4",
+          "voice_id": "voice_02",
+          "file": "synthesis/bal_7352ed16b1097ac8f5c775e4.wav",
+          "sha256": "25d7401df3add3cc1f117a0c8a5a3173f2ab632003a3f7bc4d1faf60a3f58d60",
+          "generation_capped": true,
+          "unknown_input_tokens": 0
+        }
+      ]
+    }
+  },
+  "matched_training_recipe_verified": true,
+  "validation_selection": {
+    "loss_records": 64,
+    "generation_records": 4,
+    "policy": "two deterministic short validation prompts per voice, one to eight seconds; not a representative benchmark"
+  },
+  "training_recipe": {
+    "target_updates": 100,
+    "learning_rate": 3e-05,
+    "warmup_steps": 20,
+    "effective_batch_size": 8,
+    "micro_batch_size": 2,
+    "data_order_seed": 20261209,
+    "seed": 42,
+    "parent_checkpoint": "step_0002100",
+    "runtime": {
+      "torch": "2.14.1+cu126",
+      "transformers": "5.20.2",
+      "peft": "0.21.2",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "sentencepiece": "0.2.3",
+      "tokenizers": "0.23.3"
+    }
+  },
+  "self_condition_probability_maximum": 0.25,
+  "limitations": [
+    "Only four short validation prompts; no independent native quality or MOS result.",
+    "The stock ASR proxy is limited and does not establish Balochi intelligibility.",
+    "Known provided voice groups, with unverified natural-person identity and consistency.",
+    "Pilot does not validate Latin-script speech or general voice conversation.",
+    "Checkpoint reload loss equivalence executed in each training arm; no pilot-specific post-resume optimizer step is claimed."
+  ],
+  "completed_date_asia_karachi": "2026-12-10",
+  "automated_generation_improvement_observed": false,
+  "decision": "Do not promote either candidate. Both have worse stock-ASR generation errors and more capped outputs than the parent on the four declared validation prompts. Native listening remains pending."
+}
