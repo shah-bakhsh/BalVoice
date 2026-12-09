@@ -1,0 +1,41 @@
+{
+  "BalASR-Small": {
+    "repo": "shah-bakhsh/BalASR-Small",
+    "revision": "ea2dc48f06db7d362e6e7ed5e056b04045cf4402",
+    "prior": "bd2d639bf7428683ddd50b9808c141f15bc18fb4",
+    "tag": "v0.1.1",
+    "public_verified": true,
+    "anonymous_metadata_http_status": 200,
+    "all_anonymous_files_match": true,
+    "unchanged_inference_inputs": true,
+    "inference_verified_revision": "bd2d639bf7428683ddd50b9808c141f15bc18fb4",
+    "verification_scope": "Fresh anonymous full-artifact download; reuse prior actual inference bound to identical model input hashes.",
+    "files_checked": 15
+  },
+  "BalTTS": {
+    "repo": "shah-bakhsh/BalTTS",
+    "revision": "b4899ea03dbae9fa4fec57689d2358f554189528",
+    "prior": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
+    "tag": "v0.1.1",
+    "public_verified": true,
+    "anonymous_metadata_http_status": 200,
+    "all_anonymous_files_match": true,
+    "unchanged_inference_inputs": true,
+    "inference_verified_revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
+    "verification_scope": "Fresh anonymous full-artifact download; reuse prior actual inference bound to identical model input hashes.",
+    "files_checked": 16
+  },
+  "BalTTS-Multispeaker": {
+    "repo": "shah-bakhsh/BalTTS-Multispeaker",
+    "revision": "b736b34e2da19c12c3e7fffdf8a2372770e86a7a",
+    "prior": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
+    "tag": "v0.1.1",
+    "public_verified": true,
+    "anonymous_metadata_http_status": 200,
+    "all_anonymous_files_match": true,
+    "unchanged_inference_inputs": true,
+    "inference_verified_revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
+    "verification_scope": "Fresh anonymous full-artifact download; reuse prior actual inference bound to identical model input hashes.",
+    "files_checked": 16
+  }
+}

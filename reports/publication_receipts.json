@@ -3,33 +3,47 @@
   "models": {
     "BalASR-Small": {
       "repo": "shah-bakhsh/BalASR-Small",
-      "revision": "bd2d639bf7428683ddd50b9808c141f15bc18fb4",
-      "tag": "v0.1.0",
+      "revision": "ea2dc48f06db7d362e6e7ed5e056b04045cf4402",
+      "tag": "v0.1.1",
       "private": false,
       "anonymous_http_status": 200,
       "clean_download_inference_passed": true,
       "test_cer": 0.25050238272951714,
       "test_wer": 0.6165394402035623,
       "experimental": true,
-      "latin_speech_validated": false
+      "latin_speech_validated": false,
+      "anonymous_full_download_verified": true,
+      "inference_artifacts_unchanged": true,
+      "inference_verified_revision": "bd2d639bf7428683ddd50b9808c141f15bc18fb4",
+      "release_sha256": "ec21655ee5367e4e5e8a1352fc542f54f256ac27e12127b5afa11c9e11482955"
     },
     "BalTTS": {
       "repo": "shah-bakhsh/BalTTS",
-      "revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da",
-      "private": true,
-      "release_sha256": "797cbbbf7d6e0eb6f1aab512201ab1d84835907db56649cdf141e274d6ead7cb",
+      "revision": "b4899ea03dbae9fa4fec57689d2358f554189528",
+      "private": false,
+      "release_sha256": "918c0ebd1228a8e2e1544069c225961197d99956736faeb796065c1ff5640b0a",
       "clean_download_inference_passed": true,
       "public_quality_gate_passed": false,
-      "quality_status": "private research: intelligibility failed"
+      "quality_status": "public research preview: intelligibility failed",
+      "tag": "v0.1.1",
+      "anonymous_http_status": 200,
+      "anonymous_full_download_verified": true,
+      "inference_artifacts_unchanged": true,
+      "inference_verified_revision": "3d4b2ec21545d8395e89f6cc072c1558d9e313da"
     },
     "BalTTS-Multispeaker": {
       "repo": "shah-bakhsh/BalTTS-Multispeaker",
-      "revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f",
-      "private": true,
-      "release_sha256": "f4c321e6248d4e11741d0742da2aaae0cab09fc3f929003b0382a0a823b6d033",
+      "revision": "b736b34e2da19c12c3e7fffdf8a2372770e86a7a",
+      "private": false,
+      "release_sha256": "381481bf8cf0d0093474032e60901b1ff02b776880574143d743acfc905ed4fb",
       "clean_download_inference_passed": true,
       "public_quality_gate_passed": false,
-      "quality_status": "private research: intelligibility failed"
+      "quality_status": "public research preview: intelligibility failed",
+      "tag": "v0.1.1",
+      "anonymous_http_status": 200,
+      "anonymous_full_download_verified": true,
+      "inference_artifacts_unchanged": true,
+      "inference_verified_revision": "702fee3b93e0fb013d1ee648822ed96efae05b3f"
     }
   },
   "github": {
@@ -38,5 +52,7 @@
     "reviewed_code_commit": "9fb92373e22b1361f60838f2f793c0f15643bd8b"
   },
   "native_mos": null,
-  "latin_speech_validated": false
+  "latin_speech_validated": false,
+  "publication_version": "v0.1.1",
+  "publication_policy": "All three models public by explicit owner request; failed TTS intelligibility remains disclosed."
 }

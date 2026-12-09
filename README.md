@@ -2,7 +2,7 @@
 
 Balochi speech research tools and model adaptation, with Arabic-first ASR and explicit evidence for each released capability. This project preserves the original recordings and separates training, validation and final test data using connected speaker/audio groups and transcript leakage exclusions.
 
-**Experimental speech research release.** ASR and both TTS training runs have completed on the existing Linux server. On the frozen 479-record test partition, Whisper-small adaptation reduced CER from 48.54% to 25.05% and WER from 95.83% to 61.65%. ASR remains imperfect and requires transcript review. TTS checkpoints completed training but failed generated-speech intelligibility checks; they remain private research artifacts. See [PROGRESS.md](PROGRESS.md), [evaluation reports](reports/) and [training operations](docs/TRAINING.md).
+**Public experimental speech research release — v0.1.1.** ASR and both TTS training runs completed on the existing Linux server. All three adapters are public. On the frozen 479-record test partition, Whisper-small adaptation reduced CER from 48.54% to 25.05% and WER from 95.83% to 61.65%. ASR requires transcript review. The two TTS checkpoints are public research previews with failed generated-speech intelligibility checks. See [PROGRESS.md](PROGRESS.md), [evaluation reports](reports/) and [training operations](docs/TRAINING.md).
 
 ## Data
 
@@ -35,11 +35,11 @@ Training dependencies are optional: `pip install -e '.[training]'`. Do not repla
 - Whisper has no Balochi language token. Valid upstream conditioning is selected on validation data; it does not certify the recognized language.
 - No native-reviewed benchmark, MOS, perfect accuracy, direct Latin speech training or general conversational ability is claimed.
 
-Model and dataset licenses are separate from the original project code. Publication receipts will identify exact revisions and clean inference checks for each release.
+Model and dataset licenses are separate from the original project code. Publication receipts identify exact revisions and the associated inference and artifact checks.
 
 ## Inference and release scope
 
-Models: [BalASR-Small](https://huggingface.co/shah-bakhsh/BalASR-Small), [BalTTS](https://huggingface.co/shah-bakhsh/BalTTS) (private research), and [BalTTS-Multispeaker](https://huggingface.co/shah-bakhsh/BalTTS-Multispeaker) (private research). See the [release report](reports/FINAL_RELEASE_REPORT.md) and [exact revisions](reports/publication_receipts.json).
+Public models: [BalASR-Small](https://huggingface.co/shah-bakhsh/BalASR-Small), [BalTTS](https://huggingface.co/shah-bakhsh/BalTTS) (research preview), and [BalTTS-Multispeaker](https://huggingface.co/shah-bakhsh/BalTTS-Multispeaker) (research preview). Each has a v0.1.1 tag and expanded [model card](docs/model_cards/). See the [release report](reports/FINAL_RELEASE_REPORT.md) and [exact revisions](reports/publication_receipts.json).
 
 Each model export includes a standalone [inference example](examples/inference.py), its trained safetensors adapter, local processor/tokenizer, pinned base configuration and actual evaluation. Base weights are downloaded separately. Follow the model card's installation and download instructions; inputs longer than 30 seconds must be split before ASR inference.
 

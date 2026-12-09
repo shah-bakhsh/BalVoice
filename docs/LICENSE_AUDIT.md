@@ -15,3 +15,5 @@ Evidence gathered2026-12-07. Provider statements are distinguished from independ
 | Existing community Balochi Whisper models without a stated license | Inspected cards forAynkader/Balochi_STT andumairjamali/balochi-whisper-small-v3 lacked a declared license | Permission-needed candidates; public access is not a training/redistribution license. Their published accuracy claims are not this project's measured results. |
 
 No paid resource, restricted dataset agreement, or third-party voice-cloning permission was inferred or accepted. Extra source discovery is evidence gathering, not automatic inclusion. Each new external source needs its own license/consent treatment.
+
+Release update, 2026-12-09: the owner explicitly requested public research access to BalASR-Small, BalTTS and BalTTS-Multispeaker. Their v0.1.1 cards preserve upstream attribution, the source permission evidence and measured limitations. TTS quality flags remain failed; changing access does not certify intelligibility or natural-person identity. Raw recordings and personal metadata are not redistributed in the model repositories.

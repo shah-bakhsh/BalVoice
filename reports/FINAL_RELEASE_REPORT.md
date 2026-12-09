@@ -1,12 +1,12 @@
-# BalVoice experimental core release — 2026-12-09
+# BalVoice public research release — v0.1.1, 2026-12-09
 
 The existing Linux server completed ASR and two synthesis training runs. This is a scoped speech research release, with explicit limits.
 
 | Component | Training and evaluation | Release treatment |
 |---|---|---|
-| [BalASR-Small](https://huggingface.co/shah-bakhsh/BalASR-Small) | Whisper-small, original rank-16 q/v LoRA; 11,397 training recordings; 2,000 updates through validation early stopping; best step 1,200 | Public experimental v0.1.0; full evaluation and exact-revision clean inference verified |
-| [BalTTS-Multispeaker](https://huggingface.co/shah-bakhsh/BalTTS-Multispeaker) | SpeechT5 adaptation, two provided voice groups; 8,891 training pairs; two epochs / 2,224 updates; best step 2,100 | Uploaded privately; generated-speech intelligibility failed |
-| [BalTTS](https://huggingface.co/shah-bakhsh/BalTTS) | Single-voice continuation from selected multi model; 5,121 training pairs; one epoch / 641 updates | Uploaded privately; generated-speech intelligibility failed |
+| [BalASR-Small](https://huggingface.co/shah-bakhsh/BalASR-Small) | Whisper-small, original rank-16 q/v LoRA; 11,397 training recordings; 2,000 updates through validation early stopping; best step 1,200 | Public experimental v0.1.1; evaluated weights and loading inputs preserved |
+| [BalTTS-Multispeaker](https://huggingface.co/shah-bakhsh/BalTTS-Multispeaker) | SpeechT5 adaptation, two provided voice groups; 8,891 training pairs; two epochs / 2,224 updates; best step 2,100 | Public v0.1.1 research preview by owner request; generated-speech intelligibility failed |
+| [BalTTS](https://huggingface.co/shah-bakhsh/BalTTS) | Single-voice continuation from selected multi model; 5,121 training pairs; one epoch / 641 updates | Public v0.1.1 research preview by owner request; generated-speech intelligibility failed |
 | BalSpeech preparation | 13,459 retained recordings / 15.2804 measured hours; 13,225 partitioned after further exclusions | Tooling public; source audio and personal metadata private |
 | Medium/Large ASR | No full run | Blocked by unusable CUDA |
 | G2P / Latin speech / conversation | No validated model or paired pronunciation/Latin speech evidence | Not released |
@@ -22,7 +22,7 @@ Training is Southern, validation is an Eastern aggregate source label, and test 
 
 Full test mel losses are 0.668282 over 1,138 multispeaker pairs and 0.730989 over 693 single-voice pairs. Improved losses did not establish intelligibility. Generated stock-ASR proxy CER is 1.796848 for multi and 5.094737 for single on the declared small synthesis checks. Three of sixteen multi generations were capped. The proxy also struggles with some natural references; its errors are not a native MOS measurement. These results prevent a claimed usable public voice release.
 
-Both TTS models are private owner-accessible research checkpoints with actual trained adapters, processors, learned voice vectors, configuration, attribution and full aggregate evaluation. Bounded finite waveforms establish inference mechanics only. Native MOS is unavailable; one held-out input has an unknown character. Voice-group consistency is unverified. TTS holds out prompts within known provided voice groups, excluding ASR holdouts.
+Both TTS models are public research checkpoints with actual trained adapters, processors, learned voice vectors, configuration, attribution and full aggregate evaluation. The owner explicitly requested public access after being informed of the failed quality checks. Public availability does not upgrade these results or establish a usable speaking voice. Bounded finite waveforms establish inference mechanics only. Native MOS is unavailable; one held-out input has an unknown character. Voice-group consistency is unverified. TTS holds out prompts within known provided voice groups, excluding ASR holdouts.
 
 ## Verification
 
@@ -32,6 +32,8 @@ Both TTS models are private owner-accessible research checkpoints with actual tr
 - That environment inherits the existing shared Torch installation and public pinned base cache, with isolated PEFT/SentencePiece. It verifies standalone adapter inference, not new training or native listening quality.
 - Exact revisions and visibility are in publication_receipts.json. Source/model licenses and user-attested synthesis permission are documented separately. No paid resources, hardware resets or modifications to existing projects were used.
 - Final review fixed future ASR resume/cache fingerprints. Historical completed configurations, metrics and weights were preserved. The stricter feature/code/runtime policy applies to future runs; no retroactive fingerprint is claimed.
+- v0.1.1 updates model cards, source-credit wording and access metadata. The existing validation-selected weights, processors, loader and empirical results are byte-identical to the prior tested releases. Model cards include runnable tagged download examples and full training/quality tables. Scientific TTS quality flags remain false; current public research access is recorded separately.
+- Fresh anonymous downloads checked all 47 files at the v0.1.1 revisions and passed strict file/inventory hashes. Inference evidence is reused only for identical model inputs; no fresh numerical model run or native listening review is claimed for this documentation release. See public_v011_verification.json.
 
 ## Use
 

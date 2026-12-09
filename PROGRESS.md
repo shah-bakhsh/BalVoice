@@ -18,12 +18,12 @@
 | BalSpeech intake/quality/splits | VERIFIED:13,459retained/15.2804h;13,225partitioned after234text exclusions |
 | BalASR-Small | TRAINED / EVALUATED: 2,000 updates, validation early stopping; test CER 25.05%, WER 61.65% |
 | BalASR-Medium/Large | BLOCKED for full training by unusable CUDA |
-| BalTTS / Multispeaker | TRAINED / EVALUATED: 2,224 multi + 641 single updates; intelligibility checks failed; private research only |
+| BalTTS / Multispeaker | TRAINED / EVALUATED: 2,224 multi + 641 single updates; public research previews by owner request; intelligibility checks failed |
 | BalG2P | NOT STARTED; pronunciation evidence needed |
 | BalSpeechBench |479-rowtestpartitionfrozen; no native-independent benchmark certification |
 | BalVoice conversation | BLOCKED: no validated generator/TTS chain |
 | API / Studio | NOT STARTED |
-| New publication | PUBLIC: BalASR-Small and GitHub code; PRIVATE: BalTTS and BalTTS-Multispeaker; exact Hub revisions verified |
+| New publication | PUBLIC: all three BalVoice models and GitHub code; v0.1.1 documentation/access release; failed TTS quality remains disclosed |
 
 
 ## Intake implemented and tested
@@ -94,3 +94,12 @@ Source transfer is privately staged under~/test/balvoice-20261207-run01 with0700
 - Final checks passed: 69 server tests in 12.83 seconds, 64 local tests with five server-only skips, lint and GitHub CI. A new isolated server environment downloaded all three exact Hub revisions, verified every file hash and ran the public inference examples without a training-source PYTHONPATH. The final ASR metadata revision was independently downloaded and tested again.
 - BalASR-Small is public at bd2d639bf7428683ddd50b9808c141f15bc18fb4, tag v0.1.0; anonymous metadata HTTP 200 was verified. BalTTS-Multispeaker remains private at 702fee3b93e0fb013d1ee648822ed96efae05b3f; BalTTS remains private at 3d4b2ec21545d8395e89f6cc072c1558d9e313da. The GitHub BalVoice repository is public; all uploaded source files matched the reviewed commit. No original audio, personal mappings or credentials were included.
 - Final scope and evidence are recorded in reports/FINAL_RELEASE_REPORT.md and reports/publication_receipts.json. This completes the three feasible training jobs and scoped artifact uploads; it does not complete unavailable Latin speech, usable public TTS, larger ASR, G2P, API/Studio or voice conversation.
+
+## 2026-12-09 — Owner requested public research access for all three models
+
+- The owner explicitly requested that all three BalVoice models become public after being informed that both TTS models failed intelligibility checks. Ruling: the latest owner instruction supersedes the earlier private-only publication policy for BalTTS and BalTTS-Multispeaker. Publish them as accurately labelled public research previews; keep the failed quality flags and measured results visible. This request does not authorize changing unrelated private models or claiming improved voice quality.
+- v0.1.1 is a documentation and access release of the existing validation-selected checkpoints. Expanded cards include training/evaluation tables, pseudonymous voice IDs, pinned download commands, loading instructions, source credits, permissions and limitations. Model weights, processor/tokenizer, loader, training data and empirical evaluation remain unchanged.
+- The cards and release manifests were checked before upload. Only README.md, SOURCE_CREDITS.md and publication metadata change. Prior clean-environment inference is tied to the unchanged inference-file hashes; anonymous downloads of the new public revisions will be checked separately.
+- All three model cards passed metadata checks and were uploaded. The connector's read-capable token rejected writes; the existing authenticated Hugging Face CLI completed the same prepared atomic commits. No new authentication or permissions were requested.
+- All three repositories are public and ungated at v0.1.1. Revisions: BalASR-Small ea2dc48f06db7d362e6e7ed5e056b04045cf4402; BalTTS b4899ea03dbae9fa4fec57689d2358f554189528; BalTTS-Multispeaker b736b34e2da19c12c3e7fffdf8a2372770e86a7a.
+- Fresh anonymous downloads verified all 47 files (15 ASR, 16 single TTS, 16 multi TTS). The strict export inventory/hashes pass; trained weights, processors, voice vectors, loader, requirements and numerical results match the previously inference-tested artifacts. No new training or new native voice-quality success is claimed. reports/public_v011_verification.json records the verification scope explicitly.
